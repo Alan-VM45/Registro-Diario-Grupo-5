@@ -109,3 +109,135 @@ Las capturas se tomarán desde un teléfono con Expo Go.
 Integrantes: Alaniz Agustín, Lorenzo Sanabria Miranda, Arillo Maximiliano y
 Marcos González. Al momento de documentar este Sprint, el repositorio solo tiene
 la rama `main`; las ramas indicadas para US2–US7 y Docs se crearán para el Sprint 1.
+
+## Sprint 2 — PWA
+
+En el Sprint 2 la aplicación se migró a una Progressive Web App dentro de la
+carpeta `pwa/`, construida con React 19, Vite 8 y React Router 7. Se puede
+instalar desde el navegador, abre en modo standalone y funciona sin conexión
+después del primer uso. Igual que en el Sprint 1, los datos viven solo en
+memoria: no se usa Context propio, `localStorage`, IndexedDB ni APIs remotas.
+
+**URL pública:** PENDIENTE
+
+### Cómo correrla
+
+```powershell
+cd pwa
+npm install
+npm run dev
+```
+
+Para abrirla desde el celular conectado a la misma red Wi-Fi, ejecutá
+`npm run dev -- --host` y entrá a la dirección `Network` que muestra la terminal.
+
+El Service Worker solo se registra en el build de producción. Para probar la
+instalación y el modo offline:
+
+```powershell
+npm run build
+npm run preview
+```
+
+### Sprint 2 — User Stories
+
+| US | Nombre | Estado | Archivos principales |
+|---|---|---|---|
+| US1 | Crear proyecto | Cumplido | `pwa/package.json`, `pwa/vite.config.js`, `pwa/index.html`, `pwa/src/main.jsx`, `pwa/src/App.jsx` |
+| US2 | Estructura del proyecto | Cumplido | `pwa/src/components/`, `pwa/src/pages/`, `pwa/src/layouts/`, `pwa/src/router/`, `pwa/src/hooks/`, `pwa/src/data/`, `pwa/src/styles/` |
+| US3 | Identidad e instalabilidad | Cumplido | `pwa/public/manifest.json`, `pwa/public/icons/`, `pwa/index.html`, `pwa/src/hooks/usePWAInstall.js`, `pwa/src/components/InstallBanner.jsx` |
+| US4 | Pantalla de bienvenida | Cumplido | `pwa/src/pages/HomeScreen.jsx`, `pwa/src/styles/home.css` |
+| US5 | Formulario modal | Cumplido | `pwa/src/components/NewExpenseModal.jsx`, `pwa/src/styles/NewExpenseModal.css`, `pwa/src/styles/modal.css` |
+| US6 | Listado y detalle | Cumplido | `pwa/src/pages/ExpensesScreen.jsx`, `pwa/src/pages/ExpenseDetailScreen.jsx`, `pwa/src/components/ExpenseCard.jsx`, `pwa/src/data/mockExpenses.js`, `pwa/src/styles/expenses.css`, `pwa/src/styles/detail.css` |
+| US7 | Navegación app-like | Cumplido | `pwa/src/router/AppRouter.jsx`, `pwa/src/layouts/MainLayout.jsx`, `pwa/src/styles/MainLayout.css` |
+| US8 | Service Worker, offline y publicación | Código cumplido, publicación pendiente | `pwa/vite.config.js` (`vite-plugin-pwa`), `pwa/vercel.json`, `pwa/public/_redirects` |
+| US9 | Bonus: transiciones e íconos | Cumplido | `pwa/src/styles/MainLayout.css` (animación de entrada), `pwa/src/components/CategoryBadge.jsx` (`react-icons/io5`) |
+
+### Estructura de `pwa/`
+
+```text
+pwa/
+├── index.html
+├── vite.config.js
+├── vercel.json
+├── public/
+│   ├── manifest.json
+│   ├── _redirects
+│   └── icons/
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── components/
+    │   ├── CategoryBadge.jsx
+    │   ├── ExpenseCard.jsx
+    │   ├── InstallBanner.jsx
+    │   └── NewExpenseModal.jsx
+    ├── data/
+    │   └── mockExpenses.js
+    ├── hooks/
+    │   └── usePWAInstall.js
+    ├── layouts/
+    │   └── MainLayout.jsx
+    ├── pages/
+    │   ├── ExpenseDetailScreen.jsx
+    │   ├── ExpensesScreen.jsx
+    │   ├── HomeScreen.jsx
+    │   └── SettingsScreen.jsx
+    ├── router/
+    │   └── AppRouter.jsx
+    └── styles/
+```
+
+Respecto del Sprint 1, `screens/` pasó a llamarse `pages/` y se sumaron estas
+carpetas:
+
+- `styles/`: en la web los estilos van en archivos CSS en lugar de
+  `StyleSheet.create`. Hay un archivo por pantalla o componente, y
+  `global.css` define las variables de color compartidas.
+- `data/`: reemplaza a `src/data.js`. Reúne las categorías, los gastos de
+  ejemplo y las funciones `formatCurrency` y `getExpenseById`.
+- `hooks/`: contiene `usePWAInstall`, que escucha `beforeinstallprompt` y detecta
+  el modo standalone. Es lógica que no existía en Expo.
+- `layouts/`: `MainLayout` reemplaza al `TabNavigator`. Arma el encabezado y la
+  barra inferior, y renderiza la pantalla activa con `<Outlet />`.
+- `router/`: `AppRouter` reemplaza a `StackNavigator` y define las rutas,
+  incluida `/expenses/:id`.
+
+### Capturas: Expo Go vs PWA instalada
+
+| Pantalla | Expo Go | PWA |
+|---|---|---|
+| Inicio | <img src="docs/Inicio.jpeg" width="220" alt="Inicio en Expo Go" /> | <img src="docs/pwa/inicio.png" width="220" alt="Inicio en la PWA" /> |
+| Gastos | <img src="docs/gastos.jpeg" width="220" alt="Gastos en Expo Go" /> | <img src="docs/pwa/gastos.png" width="220" alt="Gastos en la PWA" /> |
+| Nuevo gasto | <img src="docs/nuevo.jpeg" width="220" alt="Nuevo gasto en Expo Go" /> | <img src="docs/pwa/nuevo.png" width="220" alt="Nuevo gasto en la PWA" /> |
+| Detalle | <img src="docs/detalle.jpeg" width="220" alt="Detalle en Expo Go" /> | <img src="docs/pwa/detalle.png" width="220" alt="Detalle en la PWA" /> |
+| Ajustes | <img src="docs/ajustes.jpeg" width="220" alt="Ajustes en Expo Go" /> | <img src="docs/pwa/ajustes.png" width="220" alt="Ajustes en la PWA" /> |
+
+Lighthouse (modo Mobile):
+
+![Reporte de Lighthouse](docs/pwa/lighthouse.png)
+
+### React Native vs PWA
+
+| Aspecto | React Native (Sprint 1) | PWA (Sprint 2) |
+|---|---|---|
+| Navegación | Stack Navigator y Tab Navigator | React Router con `<Routes>` y `NavLink` |
+| Modal | Pantalla del Stack con `presentation: 'modal'` | `<dialog>` renderizado con `createPortal` |
+| Parámetros | `route.params` | `useParams()`: el id viaja en la URL |
+| Volver | `navigation.goBack()` | `navigate(-1)` y el botón atrás del navegador |
+| Estilos | `StyleSheet.create` | Archivos CSS con Flexbox |
+| Área segura | `SafeAreaView` | `env(safe-area-inset-*)` y `viewport-fit=cover` |
+| Teclado numérico | `keyboardType` | `inputmode` |
+| Identidad | `app.json` | `manifest.json` e íconos en `public/icons/` |
+| Distribución | Expo Go o tiendas de aplicaciones | URL HTTPS instalable desde el navegador |
+| Offline | No aplica en el Sprint 1 | Service Worker generado con `vite-plugin-pwa` (Workbox) |
+| Listas | `FlatList` | `map()` dentro de un `<ul>` |
+
+### Trabajo en equipo Sprint 2
+
+| US | Integrante | Rama |
+|---|---|---|
+| US1, US2, US3, US7 | Lorenzo Sanabria Miranda | `feature/s2-base-pwa` |
+| US4, US5 | Lorenzo Sanabria Miranda | `feature/s2-us4-us5-bienvenida-formulario` |
+| US6, US9 | Marcos González | `feature/s2-us6-listado-detalle` |
+| US8 y README | Marcos González | `feature/s2-us8-offline-deploy` |
