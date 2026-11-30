@@ -181,6 +181,10 @@
   list-style: none;
 }
 
+.home-expense-list {
+  gap: 0;
+}
+
 .home-category-row {
   display: flex;
   min-height: 44px;

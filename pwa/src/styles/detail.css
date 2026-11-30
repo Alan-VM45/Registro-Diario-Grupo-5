@@ -1,0 +1,138 @@
+.detail-screen {
+  display: flex;
+  width: min(100%, 720px);
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 22px 22px calc(124px + env(safe-area-inset-bottom));
+}
+
+.detail-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.detail-card .category-badge--icon-only {
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  border-radius: 18px;
+}
+
+.detail-card .category-badge--icon-only svg {
+  width: 26px;
+  height: 26px;
+}
+
+.detail-card__title {
+  margin: 17px 0 0;
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.detail-card__amount {
+  margin: 7px 0 0;
+  color: var(--color-green-dark);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.detail-card__data {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.detail-card__data div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-card__data dt {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.detail-card__data dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.detail-back {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 13px;
+  color: #fff;
+  background: var(--color-accent);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.detail-back:active {
+  background: #5B40AE;
+}
+
+.detail-back:focus-visible,
+.detail-not-found__link:focus-visible {
+  outline: 2px solid var(--color-green-dark);
+  outline-offset: 2px;
+}
+
+.detail-screen--not-found {
+  align-items: flex-start;
+}
+
+.detail-not-found__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.detail-not-found__text {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.detail-not-found__link {
+  display: flex;
+  min-height: 48px;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  border-radius: 13px;
+  color: #fff;
+  background: var(--color-accent);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.detail-not-found__link:active {
+  background: #5B40AE;
+}
+
+@media (max-width: 360px) {
+  .detail-screen {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}

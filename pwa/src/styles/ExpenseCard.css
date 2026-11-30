@@ -1,26 +1,71 @@
 .expense-card {
   display: flex;
-  min-height: 72px;
+  min-height: 70px;
+  border-bottom: 1px solid #E4E9E4;
+  color: inherit;
+  text-decoration: none;
+}
+
+.expense-card:active {
+  background: #E9EDE9;
+}
+
+.expense-card:focus-visible {
+  border-radius: 8px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.expense-card__content {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: #fff;
+  gap: 12px;
+  padding: 8px 0;
 }
 
-.expense-card h2 {
-  margin: 0 0 4px;
-  font-size: 16px;
+.expense-card .category-badge--icon-only {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  flex: 0 0 42px;
+  border-radius: 13px;
 }
 
-.expense-card p {
+.expense-card .category-badge--icon-only svg {
+  width: 20px;
+  height: 20px;
+}
+
+.expense-card__details {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.expense-card__title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expense-card__meta {
   margin: 0;
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 12px;
 }
 
-.expense-card strong {
+.expense-card__amount {
+  flex: 0 0 auto;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
 }
