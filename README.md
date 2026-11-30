@@ -87,11 +87,11 @@ el formulario y cada fila permite acceder al detalle.
 
 Las capturas se tomarán desde un teléfono con Expo Go.
 
-![Inicio](docs/inicio.png)
-![Gastos](docs/gastos.png)
-![Nuevo gasto](docs/nuevo.png)
-![Detalle](docs/detalle.png)
-![Ajustes](docs/ajustes.png)
+![Inicio](docs/Inicio.jpeg)
+![Gastos](docs/gastos.jpeg)
+![Nuevo gasto](docs/nuevo.jpeg)
+![Detalle](docs/detalle.jpeg)
+![Ajustes](docs/ajustes.jpeg)
 
 ## Trabajo en equipo
 
