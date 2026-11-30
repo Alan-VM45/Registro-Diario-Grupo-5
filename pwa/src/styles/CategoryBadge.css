@@ -1,0 +1,15 @@
+.category-badge {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.category-badge svg {
+  width: 16px;
+  height: 16px;
+}

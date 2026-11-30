@@ -1,0 +1,26 @@
+.expense-card {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.expense-card h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.expense-card p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.expense-card strong {
+  white-space: nowrap;
+}

@@ -1,0 +1,46 @@
+.install-banner {
+  position: fixed;
+  z-index: 4;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(24 39 33 / 14%);
+}
+
+.install-banner p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.install-banner button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 10px;
+  color: var(--color-accent);
+  background: #EEE9FA;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.install-banner .install-banner__close {
+  color: var(--color-muted);
+  background: transparent;
+}
+
+@media (max-width: 390px) {
+  .install-banner {
+    flex-wrap: wrap;
+  }
+}
