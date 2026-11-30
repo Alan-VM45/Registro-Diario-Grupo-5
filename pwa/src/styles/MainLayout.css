@@ -35,10 +35,6 @@
   font-size: 26px;
 }
 
-.app-main {
-  padding-bottom: calc(104px + env(safe-area-inset-bottom));
-}
-
 .bottom-nav {
   position: fixed;
   z-index: 3;

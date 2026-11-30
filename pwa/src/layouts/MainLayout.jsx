@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { IoHomeOutline, IoListOutline, IoSettingsOutline, IoAddOutline } from 'react-icons/io5'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import InstallBanner from '../components/InstallBanner.jsx'
@@ -16,7 +16,7 @@ function getSectionTitle(pathname) {
 export default function MainLayout() {
   const { pathname } = useLocation()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const openNewExpense = () => setIsModalOpen(true)
+  const openNewExpense = useCallback(() => setIsModalOpen(true), [])
 
   return (
     <div className="app-layout">
@@ -33,9 +33,9 @@ export default function MainLayout() {
           </button>
         )}
       </header>
-      <main className="app-main">
+      <div className="app-main">
         <Outlet context={{ openNewExpense }} />
-      </main>
+      </div>
       <InstallBanner />
       <nav className="bottom-nav" aria-label="Navegación principal">
         <NavLink to="/" end>

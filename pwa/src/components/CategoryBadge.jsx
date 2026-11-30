@@ -18,20 +18,20 @@ const categoryIcons = {
   IoEllipsisHorizontalOutline,
 }
 
-export default function CategoryBadge({ category }) {
+export default function CategoryBadge({ category, iconOnly = false }) {
   const categoryData = categories.find((item) => item.name === category)
   const Icon = categoryData ? categoryIcons[categoryData.icon] : null
 
   return (
     <span
-      className="category-badge"
+      className={`category-badge${iconOnly ? ' category-badge--icon-only' : ''}`}
       style={categoryData ? {
         color: categoryData.color,
         backgroundColor: categoryData.background,
       } : undefined}
     >
       {Icon && <Icon aria-hidden="true" />}
-      {category}
+      {!iconOnly && category}
     </span>
   )
 }

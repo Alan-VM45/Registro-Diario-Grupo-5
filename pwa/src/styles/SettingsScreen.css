@@ -1,5 +1,5 @@
 .settings-screen {
-  padding: 28px 24px;
+  padding: 28px 24px calc(124px + env(safe-area-inset-bottom));
 }
 
 .settings-screen h1 {

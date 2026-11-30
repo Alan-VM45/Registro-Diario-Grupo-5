@@ -1,0 +1,251 @@
+.expense-modal {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 560px);
+  max-width: 560px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: 0 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 25px 22px calc(30px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 20px 20px 0 0;
+  color: #182721;
+  background: #F3F5F1;
+}
+
+.expense-modal[open] {
+  animation: expense-modal-enter 280ms ease-out both;
+}
+
+.expense-modal::backdrop {
+  background: rgb(12 22 17 / 55%);
+}
+
+@keyframes expense-modal-enter {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+.expense-form__eyebrow {
+  margin-bottom: 7px;
+}
+
+.expense-form h2 {
+  margin: 0;
+  color: #182721;
+  font-size: 29px;
+  font-weight: 800;
+}
+
+.expense-form__subtitle {
+  margin: 5px 0 0;
+  color: #78827D;
+  font-size: 13px;
+}
+
+.expense-form__amount {
+  display: flex;
+  min-height: 150px;
+  flex-direction: column;
+  justify-content: center;
+  margin: 23px 0;
+  padding: 18px;
+  border-radius: 17px;
+  color: #C3D3C8;
+  background: #203C34;
+}
+
+.expense-form__amount > label {
+  color: #C3D3C8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.expense-form__amount-input {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+}
+
+.expense-form__amount-input > span {
+  color: #D8F17F;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.expense-form__amount-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  background: transparent;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.expense-form__amount-input input::placeholder {
+  color: #B7C5BC;
+}
+
+.expense-form__amount > small {
+  margin-top: 2px;
+  color: #C3D3C8;
+  font-size: 11px;
+}
+
+.expense-form__label,
+.expense-form__categories legend {
+  display: block;
+  margin-bottom: 8px;
+  color: #34443C;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.expense-form__text-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #DDE3DD;
+  border-radius: 12px;
+  color: #182721;
+  background: #fff;
+  font-size: 14px;
+}
+
+.expense-form__text-input::placeholder {
+  color: #929C96;
+}
+
+.expense-form__categories {
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.expense-form__categories legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.expense-form__category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.expense-form__category {
+  position: relative;
+  flex: 1 1 calc(50% - 9px);
+  min-width: 0;
+}
+
+.expense-form__category input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.expense-form__category label {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid #E2E7E2;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.expense-form__category input:checked + label {
+  border-width: 2px;
+}
+
+.expense-form__category input:focus-visible + label {
+  outline: 2px solid #7052C8;
+  outline-offset: 2px;
+}
+
+.expense-form__category label .category-badge {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.expense-form__category label .category-badge svg {
+  flex: 0 0 16px;
+}
+
+.expense-form__error,
+.expense-form__status {
+  margin: 14px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.expense-form__error {
+  color: #B74242;
+}
+
+.expense-form__status {
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #203C34;
+  background: #E4F0EB;
+}
+
+.expense-form__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.expense-form__actions button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.expense-form__save {
+  color: #fff;
+  background: #7052C8;
+}
+
+.expense-form__cancel {
+  color: #52615A;
+  background: transparent;
+}
+
+.expense-form__actions button:active {
+  opacity: 0.75;
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expense-modal[open] {
+    animation-duration: 1ms;
+  }
+}
