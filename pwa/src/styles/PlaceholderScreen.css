@@ -1,0 +1,10 @@
+.placeholder-screen {
+  min-height: 160px;
+  padding: 24px 20px;
+}
+
+.placeholder-screen h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 22px;
+}

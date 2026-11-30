@@ -1,0 +1,52 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #182721;
+  background: #F3F5F1;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --color-background: #F3F5F1;
+  --color-green-dark: #203C34;
+  --color-text: #182721;
+  --color-muted: #78827D;
+  --color-accent: #7052C8;
+  --color-border: #DDE3DD;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+a {
+  min-height: 44px;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:active,
+a:active {
+  opacity: 0.72;
+  transform: scale(0.98);
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}

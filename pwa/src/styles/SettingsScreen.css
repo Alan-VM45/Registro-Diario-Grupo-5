@@ -1,0 +1,43 @@
+.settings-screen {
+  padding: 28px 24px;
+}
+
+.settings-screen h1 {
+  margin-bottom: 5px;
+  color: var(--color-text);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.settings-screen__version {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.settings-screen h2 {
+  margin: 30px 0 8px;
+  color: var(--color-green-dark);
+  font-size: 16px;
+}
+
+.settings-screen ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-screen li {
+  padding: 9px 0;
+  color: #394740;
+  font-size: 14px;
+}
+
+.settings-screen__notice {
+  margin-top: 28px;
+  padding: 14px;
+  border-radius: 12px;
+  color: #52615A;
+  background: #E9EDE9;
+  font-size: 13px;
+  line-height: 19px;
+}
