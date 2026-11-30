@@ -118,7 +118,7 @@ instalar desde el navegador, abre en modo standalone y funciona sin conexión
 después del primer uso. Igual que en el Sprint 1, los datos viven solo en
 memoria: no se usa Context propio, `localStorage`, IndexedDB ni APIs remotas.
 
-**URL pública:** PENDIENTE
+**URL pública:** https://expense-tracker-grupo5.vercel.app
 
 ### Cómo correrla
 
