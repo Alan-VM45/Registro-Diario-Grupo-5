@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { categories } from '../data';
 
-export default function AddExpenseScreen({ onSave }) {
+export default function NewExpenseModal({ navigation, onSave }) {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Comida');
@@ -16,6 +17,12 @@ export default function AddExpenseScreen({ onSave }) {
     }
 
     onSave({ title: title.trim(), amount: numericAmount, category: selectedCategory });
+    Alert.alert('Gasto guardado', 'El gasto se registró correctamente.');
+    setTitle('');
+    setAmount('');
+    setSelectedCategory('Comida');
+    setError('');
+    navigation.goBack();
   }
 
   return (
@@ -29,11 +36,11 @@ export default function AddExpenseScreen({ onSave }) {
       <Text style={styles.subtitle}>Un registro simple para tener tus cuentas claras.</Text>
 
       <View style={styles.amountPanel}>
-        <Text style={styles.labelLight}>IMPORTE</Text>
+        <Text style={styles.labelLight}>Monto</Text>
         <View style={styles.amountLine}>
           <Text style={styles.currency}>$</Text>
           <TextInput
-            accessibilityLabel="Importe del gasto"
+            accessibilityLabel="Monto"
             style={styles.amountInput}
             placeholder="0"
             placeholderTextColor="#B7C5BC"
@@ -42,16 +49,16 @@ export default function AddExpenseScreen({ onSave }) {
               setAmount(value.replace(/[^0-9]/g, ''));
               setError('');
             }}
-            keyboardType="number-pad"
+            keyboardType="numeric"
             maxLength={9}
           />
         </View>
         <Text style={styles.currencyNote}>Pesos argentinos · ARS</Text>
       </View>
 
-      <Text style={styles.label}>Concepto</Text>
+      <Text style={styles.label}>Nombre del gasto</Text>
       <TextInput
-        accessibilityLabel="Concepto del gasto"
+        accessibilityLabel="Nombre del gasto"
         style={styles.input}
         placeholder="Ej. Supermercado"
         placeholderTextColor="#929C96"
@@ -77,7 +84,7 @@ export default function AddExpenseScreen({ onSave }) {
               style={[styles.category, active && styles.activeCategory, active && { borderColor: category.color }]}
             >
               <View style={[styles.categorySymbol, { backgroundColor: category.background }]}>
-                <Text style={[styles.symbol, { color: category.color }]}>{category.symbol}</Text>
+                <Ionicons name={category.icon} size={17} color={category.color} />
               </View>
               <Text style={[styles.categoryText, active && styles.activeCategoryText]}>{category.name}</Text>
             </Pressable>
@@ -87,8 +94,8 @@ export default function AddExpenseScreen({ onSave }) {
 
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <Pressable accessibilityRole="button" style={styles.saveButton} onPress={submitExpense}>
-        <Text style={styles.saveButtonText}>Guardar gasto</Text>
-        <Text style={styles.saveButtonSymbol}>→</Text>
+        <Text style={styles.saveButtonText}>Guardar</Text>
+        <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
       </Pressable>
       <Text style={styles.footnote}>Los datos de esta versión son temporales y se reinician al cerrar la app.</Text>
     </ScrollView>
@@ -202,10 +209,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  symbol: {
-    fontSize: 16,
-    fontWeight: '800',
-  },
   categoryText: {
     color: '#59665F',
     fontSize: 10,
@@ -234,11 +237,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '800',
-  },
-  saveButtonSymbol: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: '700',
   },
   footnote: {
     marginTop: 12,

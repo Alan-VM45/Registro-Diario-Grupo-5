@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import ExpenseRow from '../components/ExpenseRow';
 import { categories, formatCurrency } from '../data';
 
@@ -9,7 +10,8 @@ const monthAbbreviation = new Intl.DateTimeFormat('es-AR', { month: 'short' })
     .format(new Date())
     .toUpperCase();
 
-export default function HomeScreen({ expenses, totalSpent, onAddExpense, onSeeExpenses }) {
+export default function HomeScreen({ expenses, navigation }) {
+    const totalSpent = expenses.reduce((total, expense) => total + expense.amount, 0);
     const categoryTotals = categories
         .map((category) => ({
         ...category,
@@ -32,6 +34,13 @@ export default function HomeScreen({ expenses, totalSpent, onAddExpense, onSeeEx
         </View>
 
         <Text style={styles.eyebrow}>TU RESUMEN PERSONAL</Text>
+        <View style={styles.welcome}>
+        <Image source={require('../assets/welcome.png')} style={styles.welcomeImage} />
+        <View style={styles.welcomeCopy}>
+            <Text style={styles.welcomeTitle}>¡Bienvenido/a a ExpenseTracker!</Text>
+            <Text style={styles.welcomeDescription}>Registrá tus gastos personales y consultá en qué se va tu dinero.</Text>
+        </View>
+        </View>
         <Text style={styles.heading}>Tus gastos,</Text>
         <Text style={styles.headingAccent}>bajo control.</Text>
 
@@ -55,7 +64,7 @@ export default function HomeScreen({ expenses, totalSpent, onAddExpense, onSeeEx
             return (
             <View key={category.name} style={styles.categoryRow}>
                 <View style={[styles.categoryMark, { backgroundColor: category.background }]}>
-                <Text style={{ color: category.color, fontWeight: '700' }}>{category.symbol}</Text>
+                    <Ionicons name={category.icon} size={15} color={category.color} />
                 </View>
                 <Text style={styles.categoryName}>{category.name}</Text>
                 <View style={styles.categoryTrack}>
@@ -68,7 +77,7 @@ export default function HomeScreen({ expenses, totalSpent, onAddExpense, onSeeEx
 
         <View style={[styles.sectionHeader, styles.recentHeader]}>
             <Text style={styles.sectionTitle}>Movimientos recientes</Text>
-            <Pressable accessibilityRole="button" onPress={onSeeExpenses}>
+            <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Gastos')}>
             <Text style={styles.link}>Ver todos</Text>
             </Pressable>
         </View>
@@ -78,8 +87,8 @@ export default function HomeScreen({ expenses, totalSpent, onAddExpense, onSeeEx
             <ExpenseRow key={expense.id} expense={expense} />
         ))}
 
-        <Pressable accessibilityRole="button" style={styles.addButton} onPress={onAddExpense}>
-            <Text style={styles.addButtonSymbol}>＋</Text>
+        <Pressable accessibilityRole="button" style={styles.addButton} onPress={() => navigation.navigate('NewExpense')}>
+            <Ionicons name="add" size={21} color="#7052C8" />
             <Text style={styles.addButtonText}>Registrar un gasto</Text>
         </Pressable>
         </ScrollView>
@@ -103,6 +112,35 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 9,
     },
+    welcome: {
+        minHeight: 105,
+        marginBottom: 20,
+        padding: 14,
+        borderRadius: 16,
+        backgroundColor: '#E9EDE9',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 13,
+    },
+    welcomeImage: {
+        width: 68,
+        height: 68,
+        borderRadius: 14,
+    },
+    welcomeCopy: {
+        flex: 1,
+        gap: 5,
+    },
+    welcomeTitle: {
+        color: '#182721',
+        fontSize: 15,
+        fontWeight: '800',
+    },
+    welcomeDescription: {
+        color: '#52615A',
+        fontSize: 12,
+        lineHeight: 17,
+    },
     brandMark: {
         width: 30,
         height: 30,
@@ -118,7 +156,7 @@ const styles = StyleSheet.create({
     },
     brandName: {
         color: '#182721',
-        fontSize: 14,
+        fontSize: 17,
         fontWeight: '800',
     },
     month: {

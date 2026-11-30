@@ -1,99 +1,111 @@
-# Grupo 5
+# ExpenseTracker — Grupo 5
 
-## ExpenseTracker
-
-Prototipo de ExpenseTracker construido con React Native y Expo, preparado para
-ejecutarse desde Expo Go. La app inicia vacia para que cada usuario cargue sus propios
-gastos desde el formulario.
+Aplicación para registrar gastos personales, consultar movimientos y ver un resumen
+por categoría. Está construida con JavaScript, React Native y Expo, y se ejecuta
+desde Expo Go.
 
 ## Requisitos
 
-- Node.js LTS y npm. En este equipo se detecto Node.js 22.19.0 y npm 10.9.3.
-- Visual Studio Code.
-- Expo Go instalado en un telefono Android o iPhone.
-
-Descarga Expo Go desde [Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent)
-o desde la [App Store](https://apps.apple.com/app/expo-go/id982107779).
-
-No hace falta instalar Android Studio, un emulador, Xcode ni CocoaPods para probar
-esta app con Expo Go. Expo administra el entorno nativo. Para compilar directamente
-para iOS con React Native CLI si se necesita una Mac con Xcode; para Android se
-necesitan Android Studio, el SDK y un AVD. Esa ruta nativa no es la que usamos aqui.
+- Node.js LTS y npm.
+- Expo Go instalado en un teléfono Android o iPhone.
 
 ## Ejecutar en Expo Go
 
-Desde la carpeta del proyecto, abre una terminal y ejecuta:
+Desde la carpeta del proyecto:
 
 ```powershell
-npm install
-npm start
+npm ci
+npx expo start
 ```
 
-Metro mostrara un codigo QR. Conecta el telefono y la computadora a la misma red
-Wi-Fi y escanea el QR desde Expo Go en Android o con la camara del iPhone. La
-terminal debe permanecer abierta mientras usas la aplicacion.
+Escaneá el código QR desde Expo Go en Android o con la cámara del iPhone. La
+terminal debe permanecer abierta mientras usás la aplicación. Si la red local no
+permite conectarse, ejecutá `npx expo start --tunnel`.
 
-Si la red o el firewall de Windows impiden la conexion local, inicia Expo con el
-tunel:
+Los gastos iniciales y los nuevos registros se mantienen solo en memoria; se
+reinician al cerrar la aplicación. Esta versión no usa Context, almacenamiento
+local, base de datos ni APIs remotas.
 
-```powershell
-npx expo start --tunnel
+## Estructura del proyecto
+
+```text
+App.js
+src/
+├── assets/
+│   └── welcome.png
+├── components/
+│   ├── CategoryBadge.js
+│   └── ExpenseRow.js
+├── navigation/
+│   ├── StackNavigator.js
+│   └── TabNavigator.js
+├── screens/
+│   ├── ExpenseDetailScreen.js
+│   ├── ExpensesScreen.js
+│   ├── HomeScreen.js
+│   ├── NewExpenseModal.js
+│   └── SettingsScreen.js
+└── data.js
 ```
 
-## Archivos principales
+- `App.js` configura `SafeAreaProvider` y `NavigationContainer`.
+- `src/navigation/` contiene la navegación raíz Stack y las tres pestañas.
+- `src/screens/` contiene las pantallas de bienvenida, gastos, detalle, ajustes y
+  el formulario modal de alta.
+- `src/components/` reúne la fila y el distintivo de categoría reutilizables.
+- `src/data.js` centraliza las categorías, gastos iniciales y el formato de moneda
+  para compartir los datos entre pantallas.
+- `src/assets/` contiene `welcome.png`, copia del icono de la aplicación, usado
+  como imagen de bienvenida.
+- `assets/` conserva los recursos de Expo para el icono, splash y web favicon.
 
-- `App.js`: punto de entrada que reexporta `AppNavigator`, sin logica ni estilos propios.
-- `index.js`: registra el componente raiz para Expo.
-- `app.json`: nombre, identificador, orientacion, iconos y ajustes de plataforma.
-- `package.json`: dependencias y comandos disponibles (`npm start`, `npm run android`,
-  `npm run ios` y `npm run web`).
-- `assets/`: iconos e imagenes de la aplicacion.
-- `src/screens/`: vistas de resumen, movimientos y alta de gastos.
-- `src/components/`: componentes compartidos, como las filas de gastos y las pestanas.
-- `src/navigation/AppNavigator.js`: estado de la app y navegacion entre las tres vistas.
-- `src/data.js`: categorias y formato de moneda.
+## Sprint 1 — User Stories
 
-En el flujo gestionado de Expo no aparecen las carpetas `android/` e `ios/` al
-iniciar. Expo las administra hasta que el proyecto necesite codigo nativo propio.
+| US | Nombre | Estado | Archivos involucrados |
+|---|---|---|---|
+| US1 | Crear proyecto con Expo | Cumplido | `App.js`, `app.json`, `package.json`, `index.js` |
+| US2 | Estructura del proyecto | Cumplido | `src/components/`, `src/navigation/`, `src/screens/`, `src/assets/`, `src/data.js` |
+| US3 | Pantalla de bienvenida | Cumplido | `src/screens/HomeScreen.js`, `src/assets/welcome.png` |
+| US4 | Formulario de carga de gastos | Cumplido | `src/screens/NewExpenseModal.js`, `src/data.js` |
+| US5 | Listado de gastos | Cumplido | `src/screens/ExpensesScreen.js`, `src/components/ExpenseRow.js`, `src/data.js` |
+| US6 | Integrar vistas y navegación | Cumplido | `App.js`, `src/navigation/StackNavigator.js`, `src/navigation/TabNavigator.js`, `src/screens/ExpenseDetailScreen.js` |
+| US7 | Bonus: íconos, colores, total e imágenes | Cumplido | `src/components/CategoryBadge.js`, `src/components/ExpenseRow.js`, `src/screens/HomeScreen.js`, `src/screens/ExpensesScreen.js`, `src/screens/NewExpenseModal.js`, `src/assets/welcome.png` |
 
-## Depuracion
+## Navegación
 
-Con Metro en ejecucion, presiona `j` en la terminal para abrir React Native DevTools.
-Desde alli puedes revisar la consola, el arbol de componentes, las solicitudes de red
-y el codigo fuente. Fast Refresh actualiza la app al guardar cambios; los errores y
-avisos de desarrollo aparecen en LogBox.
+El Stack raíz (`StackNavigator`) mantiene los gastos en memoria y contiene:
 
-En un telefono tambien puedes abrir el menu de desarrollo con el gesto de agitar el
-dispositivo. Fast Refresh refleja los cambios al guardar.
+- `MainTabs`, con el encabezado del Stack oculto.
+- `ExpenseDetail`, que recibe el identificador del gasto y muestra su detalle.
+- `NewExpense`, presentado como modal y conectado al guardado del Stack.
 
-## Sprint 1
+`TabNavigator` ofrece tres pestañas: **Inicio**, **Gastos** y **Ajustes**. Desde
+Inicio se puede abrir el formulario o el listado; desde Gastos, el botón `+` abre
+el formulario y cada fila permite acceder al detalle.
 
-- **Resumen:** total cargado, categorias y movimientos recientes; al iniciar, el total es cero.
-- **Movimientos:** lista de gastos con filtros por categoria.
-- **Agregar:** formulario con concepto, importe y categoria; al guardar, el gasto aparece
-    en la lista y actualiza el resumen.
+## Capturas Expo Go
 
-La navegacion actual cambia entre pestañas mediante estado local; React Navigation se
-incorporara cuando se vea ese tema en la cursada. No se precargan gastos de ejemplo:
-cada usuario ingresa sus propios movimientos. Las categorias son opciones del
-formulario, no registros personales. Los gastos se mantienen solo en memoria mientras
-la app esta abierta; todavia no se usa base de datos, Context ni una API, de acuerdo
-con el sprint.
+Las capturas se tomarán desde un teléfono con Expo Go.
 
-## Capturas de Expo Go
+![Inicio](docs/inicio.png)
+![Gastos](docs/gastos.png)
+![Nuevo gasto](docs/nuevo.png)
+![Detalle](docs/detalle.png)
+![Ajustes](docs/ajustes.png)
 
-Agregar aqui capturas reales de las pantallas Resumen, Movimientos y Agregar ejecutandose
-en el telefono con Expo Go. Esas capturas se deben tomar desde el dispositivo.
+## Trabajo en equipo
 
-Si las capturas siguientes muestran gastos de demostracion, reemplazalas por capturas
-de esta version, que inicia sin movimientos.
+| US | Trabajo | Integrante(s) | Rama |
+|---|---|---|---|
+| US1 | Crear proyecto con Expo | Todo el equipo | `main` (realizado directamente en esta rama) |
+| US2 | Estructura del proyecto | Todo el equipo | `feature/us2-estructura-proyecto` |
+| US3 | Pantalla de bienvenida | Alaniz Agustín | `feature/us3-pantalla-bienvenida` |
+| US4 | Formulario de carga de gastos | Lorenzo Sanabria Miranda | `feature/us4-formulario-gastos` |
+| US5 | Listado de gastos | Arillo Maximiliano | `feature/us5-listado-gastos` |
+| US6 | Integrar vistas y navegación | Todo el equipo | `feature/us6-navegacion` |
+| US7 | Bonus: íconos, colores, total e imágenes | Marcos González | `feature/us7-bonus-iconos` |
+| Docs | README y capturas Expo Go | Marcos González | `docs/readme-capturas` |
 
-<img width="720" height="1600" alt="9" src="https://github.com/user-attachments/assets/6a30cc23-62d3-4dd4-98cc-73470313ed71" />
-<img width="720" height="1600" alt="8" src="https://github.com/user-attachments/assets/8b8064e4-a930-4aa4-abda-eb3221b6e261" />
-<img width="720" height="1600" alt="7" src="https://github.com/user-attachments/assets/5479e97c-6be9-4fed-9bed-e46bf532f61f" />
-<img width="720" height="1600" alt="6" src="https://github.com/user-attachments/assets/2240173b-1bc5-40d1-ae5f-47cc148bc318" />
-<img width="720" height="1600" alt="5" src="https://github.com/user-attachments/assets/2d07dbf3-c38e-4b4b-9356-cd871002cc5e" />
-<img width="720" height="1600" alt="4" src="https://github.com/user-attachments/assets/37735fa8-7ac7-4db5-968d-f486711efab4" />
-<img width="720" height="1600" alt="3" src="https://github.com/user-attachments/assets/578d3406-de93-4439-8725-1cd948118260" />
-<img width="720" height="1600" alt="2" src="https://github.com/user-attachments/assets/16dc7989-058a-4abb-9a7f-7bfe0b6c254a" />
-<img width="720" height="1600" alt="1" src="https://github.com/user-attachments/assets/26ad1e0f-55d4-4693-ad70-ca33f4624199" />
+Integrantes: Alaniz Agustín, Lorenzo Sanabria Miranda, Arillo Maximiliano y
+Marcos González. Al momento de documentar este Sprint, el repositorio solo tiene
+la rama `main`; las ramas indicadas para US2–US7 y Docs se crearán para el Sprint 1.

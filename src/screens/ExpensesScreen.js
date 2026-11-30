@@ -5,7 +5,7 @@ import { categories, formatCurrency } from '../data';
 
 const filters = ['Todos', ...categories.map((category) => category.name)];
 
-export default function ExpensesScreen({ expenses }) {
+export default function ExpensesScreen({ expenses, navigation }) {
         const [selectedCategory, setSelectedCategory] = useState('Todos');
         const filteredExpenses = selectedCategory === 'Todos'
             ? expenses
@@ -48,8 +48,20 @@ export default function ExpensesScreen({ expenses }) {
             <Text style={styles.listHeading}>Este mes</Text>
             </View>
         )}
-        renderItem={({ item }) => <ExpenseRow expense={item} showDate />}
+        renderItem={({ item }) => (
+          <ExpenseRow
+            expense={item}
+            showDate
+            onPress={() => navigation.navigate('ExpenseDetail', { expenseId: item.id })}
+          />
+        )}
         ListEmptyComponent={<Text style={styles.empty}>No hay movimientos en esta categoría.</Text>}
+        ListFooterComponent={(
+          <View style={styles.footer}>
+            <Text style={styles.footerLabel}>TOTAL DE GASTOS</Text>
+            <Text style={styles.footerAmount}>{formatCurrency(total)}</Text>
+          </View>
+        )}
         />
     );
     }
@@ -141,5 +153,24 @@ export default function ExpensesScreen({ expenses }) {
         color: '#78827D',
         fontSize: 13,
         textAlign: 'center',
+    },
+    footer: {
+        marginTop: 16,
+        paddingVertical: 16,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: '#DDE3DD',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    footerLabel: {
+        color: '#52615A',
+        fontSize: 11,
+        fontWeight: '800',
+    },
+    footerAmount: {
+        color: '#182721',
+        fontSize: 15,
+        fontWeight: '800',
     },
 });

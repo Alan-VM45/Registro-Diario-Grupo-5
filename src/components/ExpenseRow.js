@@ -1,22 +1,21 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { categories, formatCurrency } from '../data';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import CategoryBadge from './CategoryBadge';
+import { formatCurrency } from '../data';
 
-export default function ExpenseRow({ expense, showDate = false }) {
-  const category = categories.find((item) => item.name === expense.category) ?? categories[5];
-
+export default function ExpenseRow({ expense, showDate = false, onPress }) {
   return (
-    <View style={styles.row}>
-      <View style={[styles.symbol, { backgroundColor: category.background }]}>
-        <Text style={[styles.symbolText, { color: category.color }]}>{category.symbol}</Text>
-      </View>
+    <Pressable
+      accessibilityRole={onPress ? 'button' : undefined}
+      onPress={onPress}
+      style={styles.row}
+    >
+      <CategoryBadge category={expense.category} />
       <View style={styles.details}>
         <Text style={styles.title} numberOfLines={1}>{expense.title}</Text>
-        <Text style={styles.meta}>
-          {expense.category}{showDate ? `  ·  ${expense.date}` : `  ·  ${expense.time}`}
-        </Text>
+        <Text style={styles.meta}>{expense.category}{showDate ? `  ·  ${expense.date}` : ''}</Text>
       </View>
       <Text style={styles.amount}>− {formatCurrency(expense.amount)}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -28,17 +27,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#E4E9E4',
     gap: 12,
-  },
-  symbol: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  symbolText: {
-    fontSize: 20,
-    fontWeight: '700',
+    paddingVertical: 8,
   },
   details: {
     flex: 1,
