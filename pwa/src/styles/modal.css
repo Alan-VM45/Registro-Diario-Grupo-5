@@ -127,6 +127,13 @@
   font-size: 14px;
 }
 
+.expense-form__notes-input {
+  min-height: 84px;
+  padding: 12px 14px;
+  font: inherit;
+  resize: vertical;
+}
+
 .expense-form__text-input::placeholder {
   color: #929C96;
 }

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+import { useSettings } from '../context/SettingsContext';
 
 const teamMembers = [
   'Alaniz Agustín',
@@ -8,12 +9,32 @@ const teamMembers = [
 ];
 
 export default function SettingsScreen() {
+  const { settings, setSetting } = useSettings();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>ExpenseTracker</Text>
       <Text style={styles.version}>Versión 1.0.0</Text>
       <Text style={styles.heading}>Grupo 5</Text>
       {teamMembers.map((member) => <Text key={member} style={styles.member}>{member}</Text>)}
+      <View style={styles.preferences}>
+        <View style={styles.preferenceRow}>
+          <Text style={styles.preferenceLabel}>Notificaciones</Text>
+          <Switch
+            value={settings.notifications}
+            onValueChange={(value) => setSetting('notifications', value)}
+            accessibilityLabel="Notificaciones"
+          />
+        </View>
+        <View style={styles.preferenceRow}>
+          <Text style={styles.preferenceLabel}>Modo oscuro</Text>
+          <Switch
+            value={settings.darkMode}
+            onValueChange={(value) => setSetting('darkMode', value)}
+            accessibilityLabel="Modo oscuro"
+          />
+        </View>
+      </View>
       <Text style={styles.notice}>Los datos se guardan solo en memoria en esta versión</Text>
     </View>
   );
@@ -45,6 +66,24 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     color: '#394740',
     fontSize: 14,
+  },
+  preferences: {
+    marginTop: 28,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#DDE3DD',
+  },
+  preferenceRow: {
+    minHeight: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#DDE3DD',
+  },
+  preferenceLabel: {
+    color: '#394740',
+    fontSize: 14,
+    fontWeight: '600',
   },
   notice: {
     marginTop: 28,

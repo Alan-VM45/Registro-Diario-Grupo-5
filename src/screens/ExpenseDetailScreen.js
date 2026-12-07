@@ -1,8 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryBadge from '../components/CategoryBadge';
-import { formatCurrency } from '../data';
+import { useExpenses } from '../context/ExpensesContext';
+import { formatCurrency, formatDate } from '../data/categories';
 
-export default function ExpenseDetailScreen({ route, navigation, expenses }) {
+export default function ExpenseDetailScreen({ route, navigation }) {
+  const { expenses, removeExpense } = useExpenses();
   const expense = expenses.find((item) => item.id === route.params?.expenseId);
 
   if (!expense) {
@@ -16,6 +18,24 @@ export default function ExpenseDetailScreen({ route, navigation, expenses }) {
     );
   }
 
+  function confirmRemoval() {
+    Alert.alert(
+      'Eliminar gasto',
+      `¿Seguro que querés eliminar "${expense.title}"?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: () => {
+            removeExpense(expense.id);
+            navigation.goBack();
+          },
+        },
+      ],
+    );
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.card}>
@@ -26,8 +46,13 @@ export default function ExpenseDetailScreen({ route, navigation, expenses }) {
         <Text style={styles.label}>Categoría</Text>
         <Text style={styles.value}>{expense.category}</Text>
         <Text style={styles.label}>Fecha</Text>
-        <Text style={styles.value}>{expense.date}</Text>
+        <Text style={styles.value}>{formatDate(expense.createdAt)}</Text>
+        <Text style={styles.label}>Notas</Text>
+        <Text style={styles.value}>{expense.notes || 'Sin notas'}</Text>
       </View>
+      <Pressable accessibilityRole="button" onPress={confirmRemoval} style={styles.deleteButton}>
+        <Text style={styles.backText}>Eliminar</Text>
+      </Pressable>
       <Pressable accessibilityRole="button" onPress={() => navigation.goBack()} style={styles.backButton}>
         <Text style={styles.backText}>Volver</Text>
       </Pressable>
@@ -85,6 +110,14 @@ const styles = StyleSheet.create({
     marginTop: 20,
     borderRadius: 13,
     backgroundColor: '#7052C8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteButton: {
+    minHeight: 48,
+    marginTop: 12,
+    borderRadius: 13,
+    backgroundColor: '#B42318',
     alignItems: 'center',
     justifyContent: 'center',
   },

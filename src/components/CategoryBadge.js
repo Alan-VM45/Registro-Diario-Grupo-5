@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { categories } from '../data';
+import { categories } from '../data/categories';
 
 export default function CategoryBadge({ category, size = 20, containerSize = 42 }) {
   const categoryData = categories.find((item) => item.name === category) ?? categories[5];

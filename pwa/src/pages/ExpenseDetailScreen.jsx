@@ -1,12 +1,14 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import CategoryBadge from '../components/CategoryBadge.jsx'
-import { formatCurrency, getExpenseById } from '../data/mockExpenses.js'
+import { useExpenses } from '../context/ExpensesContext.jsx'
+import { formatCurrency, formatDate } from '../data/categories.js'
 import '../styles/detail.css'
 
 export default function ExpenseDetailScreen() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const expense = getExpenseById(id)
+  const { expenses, removeExpense } = useExpenses()
+  const expense = expenses.find((item) => item.id === id)
 
   function goBack() {
     if (window.history.state?.idx > 0) {
@@ -14,6 +16,12 @@ export default function ExpenseDetailScreen() {
     } else {
       navigate('/expenses', { replace: true })
     }
+  }
+
+  function deleteExpense() {
+    if (!window.confirm(`¿Seguro que querés eliminar "${expense.title}"?`)) return
+    removeExpense(expense.id)
+    navigate('/expenses', { replace: true })
   }
 
   if (!expense) {
@@ -39,7 +47,7 @@ export default function ExpenseDetailScreen() {
           </div>
           <div>
             <dt>Fecha</dt>
-            <dd>{expense.date}</dd>
+            <dd>{formatDate(expense.createdAt)}</dd>
           </div>
           <div>
             <dt>Notas</dt>
@@ -47,6 +55,9 @@ export default function ExpenseDetailScreen() {
           </div>
         </dl>
       </article>
+      <button type="button" className="detail-delete" onClick={deleteExpense}>
+        Eliminar
+      </button>
       <button type="button" className="detail-back" onClick={goBack}>
         Volver
       </button>

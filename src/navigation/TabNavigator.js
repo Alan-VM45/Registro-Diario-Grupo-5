@@ -7,7 +7,7 @@ import SettingsScreen from '../screens/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
 
-export default function TabNavigator({ expenses }) {
+export default function TabNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
@@ -23,9 +23,8 @@ export default function TabNavigator({ expenses }) {
           title: 'Inicio',
           tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
         }}
-      >
-        {(props) => <HomeScreen {...props} expenses={expenses} />}
-      </Tab.Screen>
+        component={HomeScreen}
+      />
       <Tab.Screen
         name="Gastos"
         options={({ navigation }) => ({
@@ -42,9 +41,8 @@ export default function TabNavigator({ expenses }) {
             </Pressable>
           ),
         })}
-      >
-        {(props) => <ExpensesScreen {...props} expenses={expenses} />}
-      </Tab.Screen>
+        component={ExpensesScreen}
+      />
       <Tab.Screen
         name="Ajustes"
         component={SettingsScreen}
