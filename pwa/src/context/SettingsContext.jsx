@@ -1,9 +1,20 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { SETTINGS_KEY } from './storageKeys.js'
+import { readJSON, writeJSON } from './localStore.js'
 
 const SettingsContext = createContext(null)
+const DEFAULT_SETTINGS = { notifications: false, darkMode: false }
 
 export function SettingsProvider({ children }) {
-  const [settings, setSettings] = useState({ notifications: false, darkMode: false })
+  const [settings, setSettings] = useState(() => ({
+    ...DEFAULT_SETTINGS,
+    ...readJSON(SETTINGS_KEY, DEFAULT_SETTINGS),
+  }))
+  const isLoaded = true
+
+  useEffect(() => {
+    writeJSON(SETTINGS_KEY, settings)
+  }, [settings])
 
   function setSetting(key, value) {
     if (key !== 'notifications' && key !== 'darkMode') {
@@ -16,7 +27,10 @@ export function SettingsProvider({ children }) {
     setSettings((currentSettings) => ({ ...currentSettings, [key]: value }))
   }
 
-  const contextValue = useMemo(() => ({ settings, setSetting }), [settings])
+  const contextValue = useMemo(
+    () => ({ settings, setSetting, isLoaded }),
+    [settings, isLoaded],
+  )
   return <SettingsContext.Provider value={contextValue}>{children}</SettingsContext.Provider>
 }
 

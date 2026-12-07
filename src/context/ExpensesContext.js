@@ -1,11 +1,50 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { categories } from '../data/categories';
+import { EXPENSES_KEY } from './storageKeys';
 
 const ExpensesContext = createContext(null);
 
 export function ExpensesProvider({ children }) {
   const [expenses, setExpenses] = useState([]);
-  const [isLoaded] = useState(true);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    async function loadExpenses() {
+      try {
+        const storedExpenses = await AsyncStorage.getItem(EXPENSES_KEY);
+        if (storedExpenses === null) {
+          setExpenses([]);
+          return;
+        }
+
+        const parsedExpenses = JSON.parse(storedExpenses);
+        setExpenses(Array.isArray(parsedExpenses) ? parsedExpenses : []);
+      } catch (error) {
+        console.warn('No se pudieron cargar los gastos guardados.', error);
+        setExpenses([]);
+      } finally {
+        setIsLoaded(true);
+      }
+    }
+
+    loadExpenses();
+  }, []);
+
+  useEffect(() => {
+    // Sin isLoaded, el primer render guardaría [] antes de terminar la lectura y borraría los gastos.
+    if (!isLoaded) return;
+
+    async function saveExpenses() {
+      try {
+        await AsyncStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses));
+      } catch (error) {
+        console.warn('No se pudieron guardar los gastos.', error);
+      }
+    }
+
+    saveExpenses();
+  }, [expenses, isLoaded]);
 
   function addExpense({ title, amount, category, notes = '' }) {
     const trimmedTitle = typeof title === 'string' ? title.trim() : '';
