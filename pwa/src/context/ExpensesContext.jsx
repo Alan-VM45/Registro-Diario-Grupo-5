@@ -1,21 +1,47 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { categories } from '../data/categories.js'
-import { EXPENSES_KEY } from './storageKeys.js'
-import { readJSON, writeJSON } from './localStore.js'
+import { db } from '../services/firebase.js'
 
 const ExpensesContext = createContext(null)
 
 export function ExpensesProvider({ children }) {
-  // localStorage es síncrono y se puede leer al inicializar useState; AsyncStorage devuelve una Promesa.
-  const [expenses, setExpenses] = useState(() => {
-    const storedExpenses = readJSON(EXPENSES_KEY, [])
-    return Array.isArray(storedExpenses) ? storedExpenses : []
-  })
-  const isLoaded = true
+  const [expenses, setExpenses] = useState([])
+  const [isLoaded, setIsLoaded] = useState(false)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    writeJSON(EXPENSES_KEY, expenses)
-  }, [expenses])
+    const expensesQuery = query(
+      collection(db, 'expenses'),
+      orderBy('createdAt', 'desc'),
+    )
+
+    const unsubscribe = onSnapshot(
+      expensesQuery,
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        setExpenses(snapshot.docs.map((expenseDocument) => {
+          const data = expenseDocument.data({ serverTimestamps: 'estimate' })
+          const timestamp = data.createdAt
+          return {
+            ...data,
+            id: expenseDocument.id,
+            createdAt: timestamp?.toDate ? timestamp.toDate().toISOString() : '',
+            pending: expenseDocument.metadata.hasPendingWrites,
+          }
+        }))
+        setError(null)
+        setIsLoaded(true)
+      },
+      (snapshotError) => {
+        console.warn('No se pudieron sincronizar los gastos con Firestore.', snapshotError)
+        setError(snapshotError)
+        setIsLoaded(true)
+      },
+    )
+
+    return unsubscribe
+  }, [])
 
   function addExpense({ title, amount, category, notes = '' }) {
     const trimmedTitle = typeof title === 'string' ? title.trim() : ''
@@ -29,26 +55,23 @@ export function ExpensesProvider({ children }) {
       throw new Error('La categoría del gasto no es válida.')
     }
 
-    const expense = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    addDoc(collection(db, 'expenses'), {
       title: trimmedTitle,
       amount: numericAmount,
       category,
       notes: typeof notes === 'string' ? notes.trim() : '',
-      createdAt: new Date().toISOString(),
-    }
-
-    setExpenses((currentExpenses) => [expense, ...currentExpenses])
-    return expense
+      createdAt: serverTimestamp(),
+    }).catch((writeError) => console.warn('No se pudo guardar el gasto en Firestore.', writeError))
   }
 
   function removeExpense(id) {
-    setExpenses((currentExpenses) => currentExpenses.filter((expense) => expense.id !== id))
+    deleteDoc(doc(db, 'expenses', id))
+      .catch((deleteError) => console.warn('No se pudo eliminar el gasto de Firestore.', deleteError))
   }
 
   const value = useMemo(
-    () => ({ expenses, isLoaded, addExpense, removeExpense }),
-    [expenses, isLoaded],
+    () => ({ expenses, isLoaded, error, addExpense, removeExpense }),
+    [expenses, isLoaded, error],
   )
 
   return <ExpensesContext.Provider value={value}>{children}</ExpensesContext.Provider>

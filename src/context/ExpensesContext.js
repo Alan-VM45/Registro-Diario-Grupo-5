@@ -1,50 +1,48 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
 import { categories } from '../data/categories';
-import { EXPENSES_KEY } from './storageKeys';
+import { db } from '../services/firebase';
 
 const ExpensesContext = createContext(null);
 
 export function ExpensesProvider({ children }) {
   const [expenses, setExpenses] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    async function loadExpenses() {
-      try {
-        const storedExpenses = await AsyncStorage.getItem(EXPENSES_KEY);
-        if (storedExpenses === null) {
-          setExpenses([]);
-          return;
-        }
+    const expensesQuery = query(
+      collection(db, 'expenses'),
+      orderBy('createdAt', 'desc'),
+    );
 
-        const parsedExpenses = JSON.parse(storedExpenses);
-        setExpenses(Array.isArray(parsedExpenses) ? parsedExpenses : []);
-      } catch (error) {
-        console.warn('No se pudieron cargar los gastos guardados.', error);
-        setExpenses([]);
-      } finally {
+    // En React Native, la caché offline de Firestore es en memoria; no hay IndexedDB.
+    const unsubscribe = onSnapshot(
+      expensesQuery,
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        setExpenses(snapshot.docs.map((expenseDocument) => {
+          const data = expenseDocument.data({ serverTimestamps: 'estimate' });
+          const timestamp = data.createdAt;
+          return {
+            ...data,
+            id: expenseDocument.id,
+            createdAt: timestamp?.toDate ? timestamp.toDate().toISOString() : '',
+            pending: expenseDocument.metadata.hasPendingWrites,
+          };
+        }));
+        setError(null);
         setIsLoaded(true);
-      }
-    }
+      },
+      (snapshotError) => {
+        console.warn('No se pudieron sincronizar los gastos con Firestore.', snapshotError);
+        setError(snapshotError);
+        setIsLoaded(true);
+      },
+    );
 
-    loadExpenses();
+    return unsubscribe;
   }, []);
-
-  useEffect(() => {
-    // Sin isLoaded, el primer render guardaría [] antes de terminar la lectura y borraría los gastos.
-    if (!isLoaded) return;
-
-    async function saveExpenses() {
-      try {
-        await AsyncStorage.setItem(EXPENSES_KEY, JSON.stringify(expenses));
-      } catch (error) {
-        console.warn('No se pudieron guardar los gastos.', error);
-      }
-    }
-
-    saveExpenses();
-  }, [expenses, isLoaded]);
 
   function addExpense({ title, amount, category, notes = '' }) {
     const trimmedTitle = typeof title === 'string' ? title.trim() : '';
@@ -58,26 +56,23 @@ export function ExpensesProvider({ children }) {
       throw new Error('La categoría del gasto no es válida.');
     }
 
-    const expense = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    addDoc(collection(db, 'expenses'), {
       title: trimmedTitle,
       amount: numericAmount,
       category,
       notes: typeof notes === 'string' ? notes.trim() : '',
-      createdAt: new Date().toISOString(),
-    };
-
-    setExpenses((currentExpenses) => [expense, ...currentExpenses]);
-    return expense;
+      createdAt: serverTimestamp(),
+    }).catch((writeError) => console.warn('No se pudo guardar el gasto en Firestore.', writeError));
   }
 
   function removeExpense(id) {
-    setExpenses((currentExpenses) => currentExpenses.filter((expense) => expense.id !== id));
+    deleteDoc(doc(db, 'expenses', id))
+      .catch((deleteError) => console.warn('No se pudo eliminar el gasto de Firestore.', deleteError));
   }
 
   const value = useMemo(
-    () => ({ expenses, isLoaded, addExpense, removeExpense }),
-    [expenses, isLoaded],
+    () => ({ expenses, isLoaded, error, addExpense, removeExpense }),
+    [expenses, isLoaded, error],
   );
 
   return <ExpensesContext.Provider value={value}>{children}</ExpensesContext.Provider>;

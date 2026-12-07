@@ -15,6 +15,7 @@ export default function ExpenseRow({ expense, showDate = false, onPress }) {
         <Text style={styles.meta}>
           {expense.category}{showDate ? `  ·  ${formatDate(expense.createdAt)}` : ''}
         </Text>
+        {expense.pending ? <Text style={styles.pending}>Sin sincronizar</Text> : null}
       </View>
       <Text style={styles.amount}>− {formatCurrency(expense.amount)}</Text>
     </Pressable>
@@ -43,6 +44,10 @@ const styles = StyleSheet.create({
   meta: {
     color: '#78827D',
     fontSize: 12,
+  },
+  pending: {
+    color: '#78827D',
+    fontSize: 10,
   },
   amount: {
     color: '#182721',

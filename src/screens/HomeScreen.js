@@ -12,7 +12,8 @@ const monthAbbreviation = new Intl.DateTimeFormat('es-AR', { month: 'short' })
     .toUpperCase();
 
 export default function HomeScreen({ navigation }) {
-    const { expenses } = useExpenses();
+    const { expenses, error } = useExpenses();
+    const syncError = error?.message ?? (error ? String(error) : '');
     const totalSpent = expenses.reduce((total, expense) => total + expense.amount, 0);
     const categoryTotals = categories
         .map((category) => ({
@@ -36,6 +37,11 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         <Text style={styles.eyebrow}>TU RESUMEN PERSONAL</Text>
+        {syncError ? (
+            <Text accessibilityRole="alert" style={styles.syncError}>
+                No se pudo conectar con la nube: {syncError}
+            </Text>
+        ) : null}
         <View style={styles.welcome}>
         <Image source={require('../assets/welcome.png')} style={styles.welcomeImage} />
         <View style={styles.welcomeCopy}>
@@ -282,6 +288,16 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         color: '#78827D',
         fontSize: 13,
+    },
+    syncError: {
+        marginTop: 10,
+        marginBottom: 12,
+        padding: 12,
+        borderRadius: 10,
+        backgroundColor: '#F8E7E6',
+        color: '#9F2D2D',
+        fontSize: 12,
+        lineHeight: 17,
     },
     recentHeader: {
         marginTop: 23,
