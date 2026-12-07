@@ -1,11 +1,21 @@
-import { createContext, useContext, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { categories } from '../data/categories.js'
+import { EXPENSES_KEY } from './storageKeys.js'
+import { readJSON, writeJSON } from './localStore.js'
 
 const ExpensesContext = createContext(null)
 
 export function ExpensesProvider({ children }) {
-  const [expenses, setExpenses] = useState([])
-  const [isLoaded] = useState(true)
+  // localStorage es síncrono y se puede leer al inicializar useState; AsyncStorage devuelve una Promesa.
+  const [expenses, setExpenses] = useState(() => {
+    const storedExpenses = readJSON(EXPENSES_KEY, [])
+    return Array.isArray(storedExpenses) ? storedExpenses : []
+  })
+  const isLoaded = true
+
+  useEffect(() => {
+    writeJSON(EXPENSES_KEY, expenses)
+  }, [expenses])
 
   function addExpense({ title, amount, category, notes = '' }) {
     const trimmedTitle = typeof title === 'string' ? title.trim() : ''
