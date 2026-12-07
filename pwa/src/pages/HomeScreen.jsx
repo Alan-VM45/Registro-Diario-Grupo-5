@@ -16,7 +16,8 @@ const currentMonthAbbreviation = new Intl.DateTimeFormat('es-AR', {
 
 export default function HomeScreen() {
   const { openNewExpense } = useOutletContext()
-  const { expenses } = useExpenses()
+  const { expenses, error } = useExpenses()
+  const syncError = error?.message ?? (error ? String(error) : '')
   const totalSpent = expenses.reduce((total, expense) => total + expense.amount, 0)
   const categoryTotals = categories
     .map((category) => ({
@@ -39,6 +40,11 @@ export default function HomeScreen() {
       </header>
 
       <p className="home-eyebrow">TU RESUMEN PERSONAL</p>
+      {syncError && (
+        <p className="home-sync-error" role="alert">
+          No se pudo conectar con la nube: {syncError}
+        </p>
+      )}
       <section className="home-welcome" aria-labelledby="welcome-title">
         <img
           src="/icons/pwa-192x192.png"

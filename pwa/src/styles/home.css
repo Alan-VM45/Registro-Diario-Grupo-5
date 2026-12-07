@@ -61,6 +61,16 @@
   letter-spacing: 1px;
 }
 
+.home-sync-error {
+  margin: 10px 0 12px;
+  padding: 12px;
+  border-radius: 10px;
+  color: #9F2D2D;
+  background: #F8E7E6;
+  font-size: 12px;
+  line-height: 17px;
+}
+
 .home-welcome {
   display: flex;
   min-height: 105px;

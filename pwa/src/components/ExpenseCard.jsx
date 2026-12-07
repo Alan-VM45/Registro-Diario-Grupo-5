@@ -13,6 +13,7 @@ export default function ExpenseCard({ expense, showDate = false }) {
           <p className="expense-card__meta">
             {expense.category}{showDate ? ` · ${formatDate(expense.createdAt)}` : ''}
           </p>
+          {expense.pending && <p className="expense-card__pending">Sin sincronizar</p>}
         </div>
         <strong className="expense-card__amount">− {formatCurrency(expense.amount)}</strong>
       </article>
