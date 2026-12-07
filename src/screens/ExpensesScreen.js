@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import ExpenseRow from '../components/ExpenseRow';
-import { categories, formatCurrency } from '../data';
+import { useExpenses } from '../context/ExpensesContext';
+import { categories, formatCurrency } from '../data/categories';
 
 const filters = ['Todos', ...categories.map((category) => category.name)];
 
-export default function ExpensesScreen({ expenses, navigation }) {
+export default function ExpensesScreen({ navigation }) {
+        const { expenses } = useExpenses();
         const [selectedCategory, setSelectedCategory] = useState('Todos');
         const filteredExpenses = selectedCategory === 'Todos'
             ? expenses
         : expenses.filter((expense) => expense.category === selectedCategory);
     const total = filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0);
+    const countLabel = filteredExpenses.length === 1
+        ? '1 movimiento'
+        : `${filteredExpenses.length} movimientos`;
 
     return (
         <FlatList
@@ -27,7 +32,7 @@ export default function ExpensesScreen({ expenses, navigation }) {
             <View style={styles.summary}>
                 <Text style={styles.summaryLabel}>{selectedCategory === 'Todos' ? 'TOTAL REGISTRADO' : selectedCategory.toUpperCase()}</Text>
                 <Text style={styles.summaryAmount}>{formatCurrency(total)}</Text>
-                <Text style={styles.summaryCount}>{filteredExpenses.length} movimientos</Text>
+                <Text style={styles.summaryCount}>{countLabel}</Text>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
                 {filters.map((filter) => {
@@ -55,7 +60,13 @@ export default function ExpensesScreen({ expenses, navigation }) {
             onPress={() => navigation.navigate('ExpenseDetail', { expenseId: item.id })}
           />
         )}
-        ListEmptyComponent={<Text style={styles.empty}>No hay movimientos en esta categoría.</Text>}
+        ListEmptyComponent={(
+          <Text style={styles.empty}>
+            {expenses.length === 0
+              ? 'Todavía no registraste gastos'
+              : 'No hay movimientos en esta categoría.'}
+          </Text>
+        )}
         ListFooterComponent={(
           <View style={styles.footer}>
             <Text style={styles.footerLabel}>TOTAL DE GASTOS</Text>

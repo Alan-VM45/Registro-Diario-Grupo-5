@@ -1,7 +1,8 @@
 import { Link, useOutletContext } from 'react-router-dom'
 import CategoryBadge from '../components/CategoryBadge.jsx'
 import ExpenseCard from '../components/ExpenseCard.jsx'
-import { categories, formatCurrency, mockExpenses } from '../data/mockExpenses.js'
+import { useExpenses } from '../context/ExpensesContext.jsx'
+import { categories, formatCurrency } from '../data/categories.js'
 import '../styles/home.css'
 
 const currentMonth = new Intl.DateTimeFormat('es-AR', {
@@ -15,11 +16,12 @@ const currentMonthAbbreviation = new Intl.DateTimeFormat('es-AR', {
 
 export default function HomeScreen() {
   const { openNewExpense } = useOutletContext()
-  const totalSpent = mockExpenses.reduce((total, expense) => total + expense.amount, 0)
+  const { expenses } = useExpenses()
+  const totalSpent = expenses.reduce((total, expense) => total + expense.amount, 0)
   const categoryTotals = categories
     .map((category) => ({
       ...category,
-      total: mockExpenses
+      total: expenses
         .filter((expense) => expense.category === category.name)
         .reduce((sum, expense) => sum + expense.amount, 0),
     }))
@@ -61,9 +63,9 @@ export default function HomeScreen() {
         </div>
         <p className="home-summary__total">{formatCurrency(totalSpent)}</p>
         <p className="home-summary__count">
-          {mockExpenses.length === 1
+          {expenses.length === 1
             ? '1 gasto cargado'
-            : `${mockExpenses.length} gastos cargados`}
+            : `${expenses.length} gastos cargados`}
         </p>
       </section>
 
@@ -101,7 +103,7 @@ export default function HomeScreen() {
             })}
           </ul>
         ) : (
-          <p className="home-empty">Todavía no hay gastos para mostrar.</p>
+          <p className="home-empty">Todavía no registraste gastos</p>
         )}
       </section>
 
@@ -110,16 +112,16 @@ export default function HomeScreen() {
           <h2 id="recent-title">Movimientos recientes</h2>
           <Link to="/expenses">Ver todos</Link>
         </div>
-        {mockExpenses.length > 0 ? (
+        {expenses.length > 0 ? (
           <ul className="home-expense-list">
-            {mockExpenses.slice(0, 3).map((expense) => (
+            {expenses.slice(0, 3).map((expense) => (
               <li key={expense.id}>
                 <ExpenseCard expense={expense} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="home-empty">Todavía no cargaste gastos.</p>
+          <p className="home-empty">Todavía no registraste gastos</p>
         )}
       </section>
 

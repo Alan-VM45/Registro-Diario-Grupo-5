@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryBadge from './CategoryBadge';
-import { formatCurrency } from '../data';
+import { formatCurrency, formatDate } from '../data/categories';
 
 export default function ExpenseRow({ expense, showDate = false, onPress }) {
   return (
@@ -12,7 +12,9 @@ export default function ExpenseRow({ expense, showDate = false, onPress }) {
       <CategoryBadge category={expense.category} />
       <View style={styles.details}>
         <Text style={styles.title} numberOfLines={1}>{expense.title}</Text>
-        <Text style={styles.meta}>{expense.category}{showDate ? `  ·  ${expense.date}` : ''}</Text>
+        <Text style={styles.meta}>
+          {expense.category}{showDate ? `  ·  ${formatDate(expense.createdAt)}` : ''}
+        </Text>
       </View>
       <Text style={styles.amount}>− {formatCurrency(expense.amount)}</Text>
     </Pressable>

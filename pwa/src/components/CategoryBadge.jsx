@@ -6,7 +6,7 @@ import {
   IoHomeOutline,
   IoMedkitOutline,
 } from 'react-icons/io5'
-import { categories } from '../data/mockExpenses.js'
+import { categories } from '../data/categories.js'
 import '../styles/CategoryBadge.css'
 
 const categoryIcons = {

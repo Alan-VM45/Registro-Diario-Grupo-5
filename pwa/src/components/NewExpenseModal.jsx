@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import CategoryBadge from './CategoryBadge.jsx'
-import { categories, formatCurrency } from '../data/mockExpenses.js'
+import { useExpenses } from '../context/ExpensesContext.jsx'
+import { categories, formatCurrency } from '../data/categories.js'
 import '../styles/modal.css'
 
 export default function NewExpenseModal({ open, onClose }) {
@@ -9,9 +10,11 @@ export default function NewExpenseModal({ open, onClose }) {
   const closeTimerRef = useRef(null)
   const [name, setName] = useState('')
   const [amount, setAmount] = useState('')
+  const [notes, setNotes] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('Comida')
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const { addExpense } = useExpenses()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -20,6 +23,7 @@ export default function NewExpenseModal({ open, onClose }) {
     if (open && !dialog.open) {
       setName('')
       setAmount('')
+      setNotes('')
       setSelectedCategory('Comida')
       setError('')
       setStatus('')
@@ -75,13 +79,15 @@ export default function NewExpenseModal({ open, onClose }) {
       title: trimmedName,
       amount: numericAmount,
       category: selectedCategory,
+      notes: notes.trim(),
     }
 
-    console.log('Gasto guardado:', expense)
+    addExpense(expense)
     setStatus(`Gasto guardado: ${trimmedName} por ${formatCurrency(numericAmount)}`)
     setError('')
     setName('')
     setAmount('')
+    setNotes('')
     setSelectedCategory('Comida')
     closeTimerRef.current = window.setTimeout(() => {
       dialogRef.current?.close()
@@ -158,6 +164,19 @@ export default function NewExpenseModal({ open, onClose }) {
           }}
           required
           maxLength={48}
+        />
+
+        <label className="expense-form__label" htmlFor="expense-notes">
+          Notas (opcional)
+        </label>
+        <textarea
+          className="expense-form__text-input expense-form__notes-input"
+          id="expense-notes"
+          placeholder="Agregá un detalle (opcional)"
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          maxLength={120}
+          rows={3}
         />
 
         <fieldset className="expense-form__categories">

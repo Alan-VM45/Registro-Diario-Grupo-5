@@ -22,9 +22,9 @@ Escaneá el código QR desde Expo Go en Android o con la cámara del iPhone. La
 terminal debe permanecer abierta mientras usás la aplicación. Si la red local no
 permite conectarse, ejecutá `npx expo start --tunnel`.
 
-Los gastos iniciales y los nuevos registros se mantienen solo en memoria; se
-reinician al cerrar la aplicación. Esta versión no usa Context, almacenamiento
-local, base de datos ni APIs remotas.
+Los gastos y las preferencias viven en Context y solo en memoria; se reinician al
+cerrar la aplicación. No se usa almacenamiento local, base de datos ni APIs
+remotas.
 
 ## Estructura del proyecto
 
@@ -36,6 +36,9 @@ src/
 ├── components/
 │   ├── CategoryBadge.js
 │   └── ExpenseRow.js
+├── context/
+│   ├── ExpensesContext.js
+│   └── SettingsContext.js
 ├── navigation/
 │   ├── StackNavigator.js
 │   └── TabNavigator.js
@@ -45,7 +48,8 @@ src/
 │   ├── HomeScreen.js
 │   ├── NewExpenseModal.js
 │   └── SettingsScreen.js
-└── data.js
+└── data/
+    └── categories.js
 ```
 
 - `App.js` configura `SafeAreaProvider` y `NavigationContainer`.
@@ -53,8 +57,9 @@ src/
 - `src/screens/` contiene las pantallas de bienvenida, gastos, detalle, ajustes y
   el formulario modal de alta.
 - `src/components/` reúne la fila y el distintivo de categoría reutilizables.
-- `src/data.js` centraliza las categorías, gastos iniciales y el formato de moneda
-  para compartir los datos entre pantallas.
+- `src/context/` contiene los Providers de gastos y preferencias volátiles.
+- `src/data/categories.js` centraliza las categorías y los helpers de moneda y
+  fecha.
 - `src/assets/` contiene `welcome.png`, copia del icono de la aplicación, usado
   como imagen de bienvenida.
 - `assets/` conserva los recursos de Expo para el icono, splash y web favicon.
@@ -64,10 +69,10 @@ src/
 | US | Nombre | Estado | Archivos involucrados |
 |---|---|---|---|
 | US1 | Crear proyecto con Expo | Cumplido | `App.js`, `app.json`, `package.json`, `index.js` |
-| US2 | Estructura del proyecto | Cumplido | `src/components/`, `src/navigation/`, `src/screens/`, `src/assets/`, `src/data.js` |
+| US2 | Estructura del proyecto | Cumplido | `src/components/`, `src/context/`, `src/navigation/`, `src/screens/`, `src/assets/`, `src/data/` |
 | US3 | Pantalla de bienvenida | Cumplido | `src/screens/HomeScreen.js`, `src/assets/welcome.png` |
-| US4 | Formulario de carga de gastos | Cumplido | `src/screens/NewExpenseModal.js`, `src/data.js` |
-| US5 | Listado de gastos | Cumplido | `src/screens/ExpensesScreen.js`, `src/components/ExpenseRow.js`, `src/data.js` |
+| US4 | Formulario de carga de gastos | Cumplido | `src/screens/NewExpenseModal.js`, `src/context/ExpensesContext.js` |
+| US5 | Listado de gastos | Cumplido | `src/screens/ExpensesScreen.js`, `src/components/ExpenseRow.js`, `src/data/categories.js` |
 | US6 | Integrar vistas y navegación | Cumplido | `App.js`, `src/navigation/StackNavigator.js`, `src/navigation/TabNavigator.js`, `src/screens/ExpenseDetailScreen.js` |
 | US7 | Bonus: íconos, colores, total e imágenes | Cumplido | `src/components/CategoryBadge.js`, `src/components/ExpenseRow.js`, `src/screens/HomeScreen.js`, `src/screens/ExpensesScreen.js`, `src/screens/NewExpenseModal.js`, `src/assets/welcome.png` |
 
@@ -115,8 +120,9 @@ la rama `main`; las ramas indicadas para US2–US7 y Docs se crearán para el Sp
 En el Sprint 2 la aplicación se migró a una Progressive Web App dentro de la
 carpeta `pwa/`, construida con React 19, Vite 8 y React Router 7. Se puede
 instalar desde el navegador, abre en modo standalone y funciona sin conexión
-después del primer uso. Igual que en el Sprint 1, los datos viven solo en
-memoria: no se usa Context propio, `localStorage`, IndexedDB ni APIs remotas.
+después del primer uso. En el Sprint 3 ambas aplicaciones usan Context para
+administrar gastos y preferencias solo en memoria; no usan `localStorage`,
+IndexedDB, base de datos ni APIs remotas.
 
 **URL pública:** https://expense-tracker-grupo5.vercel.app
 
@@ -148,7 +154,7 @@ npm run preview
 | US3 | Identidad e instalabilidad | Cumplido | `pwa/public/manifest.json`, `pwa/public/icons/`, `pwa/index.html`, `pwa/src/hooks/usePWAInstall.js`, `pwa/src/components/InstallBanner.jsx` |
 | US4 | Pantalla de bienvenida | Cumplido | `pwa/src/pages/HomeScreen.jsx`, `pwa/src/styles/home.css` |
 | US5 | Formulario modal | Cumplido | `pwa/src/components/NewExpenseModal.jsx`, `pwa/src/styles/NewExpenseModal.css`, `pwa/src/styles/modal.css` |
-| US6 | Listado y detalle | Cumplido | `pwa/src/pages/ExpensesScreen.jsx`, `pwa/src/pages/ExpenseDetailScreen.jsx`, `pwa/src/components/ExpenseCard.jsx`, `pwa/src/data/mockExpenses.js`, `pwa/src/styles/expenses.css`, `pwa/src/styles/detail.css` |
+| US6 | Listado y detalle | Cumplido | `pwa/src/pages/ExpensesScreen.jsx`, `pwa/src/pages/ExpenseDetailScreen.jsx`, `pwa/src/components/ExpenseCard.jsx`, `pwa/src/data/categories.js`, `pwa/src/styles/expenses.css`, `pwa/src/styles/detail.css` |
 | US7 | Navegación app-like | Cumplido | `pwa/src/router/AppRouter.jsx`, `pwa/src/layouts/MainLayout.jsx`, `pwa/src/styles/MainLayout.css` |
 | US8 | Service Worker, offline y publicación | Código cumplido, publicación pendiente | `pwa/vite.config.js` (`vite-plugin-pwa`), `pwa/vercel.json`, `pwa/public/_redirects` |
 | US9 | Bonus: transiciones e íconos | Cumplido | `pwa/src/styles/MainLayout.css` (animación de entrada), `pwa/src/components/CategoryBadge.jsx` (`react-icons/io5`) |
@@ -173,7 +179,10 @@ pwa/
     │   ├── InstallBanner.jsx
     │   └── NewExpenseModal.jsx
     ├── data/
-    │   └── mockExpenses.js
+    │   └── categories.js
+    ├── context/
+    │   ├── ExpensesContext.jsx
+    │   └── SettingsContext.jsx
     ├── hooks/
     │   └── usePWAInstall.js
     ├── layouts/
@@ -194,8 +203,9 @@ carpetas:
 - `styles/`: en la web los estilos van en archivos CSS en lugar de
   `StyleSheet.create`. Hay un archivo por pantalla o componente, y
   `global.css` define las variables de color compartidas.
-- `data/`: reemplaza a `src/data.js`. Reúne las categorías, los gastos de
-  ejemplo y las funciones `formatCurrency` y `getExpenseById`.
+- `data/`: centraliza las categorías y los helpers `formatCurrency` y
+  `formatDate`; los gastos se administran desde Context.
+- `context/`: contiene los Providers de gastos y preferencias de la PWA.
 - `hooks/`: contiene `usePWAInstall`, que escucha `beforeinstallprompt` y detecta
   el modo standalone. Es lógica que no existía en Expo.
 - `layouts/`: `MainLayout` reemplaza al `TabNavigator`. Arma el encabezado y la

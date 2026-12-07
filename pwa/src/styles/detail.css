@@ -84,11 +84,30 @@
   font-weight: 800;
 }
 
+.detail-delete {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 13px;
+  color: #fff;
+  background: #B42318;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.detail-delete:active {
+  background: #8F1D14;
+}
+
 .detail-back:active {
   background: #5B40AE;
 }
 
 .detail-back:focus-visible,
+.detail-delete:focus-visible,
 .detail-not-found__link:focus-visible {
   outline: 2px solid var(--color-green-dark);
   outline-offset: 2px;

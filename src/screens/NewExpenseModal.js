@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { categories } from '../data';
+import { useExpenses } from '../context/ExpensesContext';
+import { categories } from '../data/categories';
 
-export default function NewExpenseModal({ navigation, onSave }) {
+export default function NewExpenseModal({ navigation }) {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
+  const [notes, setNotes] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Comida');
   const [error, setError] = useState('');
+  const { addExpense } = useExpenses();
 
   function submitExpense() {
     const numericAmount = Number(amount);
@@ -16,10 +19,16 @@ export default function NewExpenseModal({ navigation, onSave }) {
       return;
     }
 
-    onSave({ title: title.trim(), amount: numericAmount, category: selectedCategory });
+    addExpense({
+      title: title.trim(),
+      amount: numericAmount,
+      category: selectedCategory,
+      notes: notes.trim(),
+    });
     Alert.alert('Gasto guardado', 'El gasto se registró correctamente.');
     setTitle('');
     setAmount('');
+    setNotes('');
     setSelectedCategory('Comida');
     setError('');
     navigation.goBack();
@@ -69,6 +78,19 @@ export default function NewExpenseModal({ navigation, onSave }) {
         }}
         maxLength={48}
         returnKeyType="done"
+      />
+
+      <Text style={[styles.label, styles.notesLabel]}>Notas (opcional)</Text>
+      <TextInput
+        accessibilityLabel="Notas"
+        style={[styles.input, styles.notesInput]}
+        placeholder="Agregá un detalle (opcional)"
+        placeholderTextColor="#929C96"
+        value={notes}
+        onChangeText={setNotes}
+        maxLength={120}
+        multiline
+        textAlignVertical="top"
       />
 
       <Text style={[styles.label, styles.categoryLabel]}>Categoría</Text>
@@ -181,6 +203,13 @@ const styles = StyleSheet.create({
   },
   categoryLabel: {
     marginTop: 20,
+  },
+  notesLabel: {
+    marginTop: 20,
+  },
+  notesInput: {
+    minHeight: 84,
+    paddingTop: 12,
   },
   categoryGrid: {
     flexDirection: 'row',

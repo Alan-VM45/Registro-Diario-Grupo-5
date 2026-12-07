@@ -1,7 +1,8 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ExpenseRow from '../components/ExpenseRow';
-import { categories, formatCurrency } from '../data';
+import { useExpenses } from '../context/ExpensesContext';
+import { categories, formatCurrency } from '../data/categories';
 
 const monthName = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' })
     .format(new Date())
@@ -10,7 +11,8 @@ const monthAbbreviation = new Intl.DateTimeFormat('es-AR', { month: 'short' })
     .format(new Date())
     .toUpperCase();
 
-export default function HomeScreen({ expenses, navigation }) {
+export default function HomeScreen({ navigation }) {
+    const { expenses } = useExpenses();
     const totalSpent = expenses.reduce((total, expense) => total + expense.amount, 0);
     const categoryTotals = categories
         .map((category) => ({
@@ -73,7 +75,7 @@ export default function HomeScreen({ expenses, navigation }) {
                 <Text style={styles.categoryAmount}>{formatCurrency(category.total)}</Text>
             </View>
             );
-        }) : <Text style={styles.emptyText}>Todavía no hay gastos para mostrar.</Text>}
+        }) : <Text style={styles.emptyText}>Todavía no registraste gastos</Text>}
 
         <View style={[styles.sectionHeader, styles.recentHeader]}>
             <Text style={styles.sectionTitle}>Movimientos recientes</Text>
@@ -82,7 +84,7 @@ export default function HomeScreen({ expenses, navigation }) {
             </Pressable>
         </View>
         {expenses.length === 0 ? (
-            <Text style={styles.emptyText}>Todavía no cargaste gastos.</Text>
+            <Text style={styles.emptyText}>Todavía no registraste gastos</Text>
         ) : expenses.slice(0, 3).map((expense) => (
             <ExpenseRow key={expense.id} expense={expense} />
         ))}

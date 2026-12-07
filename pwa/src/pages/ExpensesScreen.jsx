@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import ExpenseCard from '../components/ExpenseCard.jsx'
-import { categories, formatCurrency, mockExpenses } from '../data/mockExpenses.js'
+import { useExpenses } from '../context/ExpensesContext.jsx'
+import { categories, formatCurrency } from '../data/categories.js'
 import '../styles/expenses.css'
 
 const ALL_FILTER = 'Todos'
@@ -8,10 +9,11 @@ const filters = [ALL_FILTER, ...categories.map((category) => category.name)]
 
 export default function ExpensesScreen() {
   const [selectedCategory, setSelectedCategory] = useState(ALL_FILTER)
+  const { expenses } = useExpenses()
 
   const filteredExpenses = selectedCategory === ALL_FILTER
-    ? mockExpenses
-    : mockExpenses.filter((expense) => expense.category === selectedCategory)
+    ? expenses
+    : expenses.filter((expense) => expense.category === selectedCategory)
   const total = filteredExpenses.reduce((sum, expense) => sum + expense.amount, 0)
   const countLabel = filteredExpenses.length === 1
     ? '1 movimiento'
@@ -56,7 +58,11 @@ export default function ExpensesScreen() {
             ))}
           </ul>
         ) : (
-          <p className="expenses-empty">No hay movimientos en esta categoría.</p>
+          <p className="expenses-empty">
+            {expenses.length === 0
+              ? 'Todavía no registraste gastos'
+              : 'No hay movimientos en esta categoría.'}
+          </p>
         )}
         <footer className="expenses-total">
           <span>TOTAL DE GASTOS</span>

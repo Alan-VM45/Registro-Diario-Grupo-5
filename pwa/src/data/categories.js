@@ -7,12 +7,6 @@ export const categories = [
   { name: 'Otros', icon: 'IoEllipsisHorizontalOutline', color: '#66736E', background: '#E9EDE9' },
 ]
 
-export const mockExpenses = [
-  { id: '1', title: 'Supermercado', amount: 25000, category: 'Comida', date: 'Hoy', notes: 'Compra semanal' },
-  { id: '2', title: 'Combustible', amount: 18000, category: 'Transporte', date: 'Hoy', notes: 'Carga de nafta' },
-  { id: '3', title: 'Internet', amount: 32000, category: 'Hogar', date: 'Hoy', notes: 'Abono mensual' },
-]
-
 export function formatCurrency(value) {
   return new Intl.NumberFormat('es-AR', {
     style: 'currency',
@@ -21,6 +15,17 @@ export function formatCurrency(value) {
   }).format(value)
 }
 
-export function getExpenseById(id) {
-  return mockExpenses.find((expense) => expense.id === id)
+export function formatDate(iso) {
+  if (!iso) return 'Sin fecha'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return 'Sin fecha'
+
+  return new Intl.DateTimeFormat('es-AR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date)
 }
