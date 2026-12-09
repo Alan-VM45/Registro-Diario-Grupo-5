@@ -3,6 +3,7 @@ import { IoHomeOutline, IoListOutline, IoSettingsOutline, IoAddOutline } from 'r
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import InstallBanner from '../components/InstallBanner.jsx'
 import NewExpenseModal from '../components/NewExpenseModal.jsx'
+import OfflineBanner from '../components/OfflineBanner.jsx'
 import '../styles/MainLayout.css'
 
 function getSectionTitle(pathname) {
@@ -33,6 +34,7 @@ export default function MainLayout() {
           </button>
         )}
       </header>
+      <OfflineBanner />
       <div className="app-main">
         <Outlet context={{ openNewExpense }} />
       </div>

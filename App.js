@@ -1,9 +1,10 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ExpensesProvider, useExpenses } from './src/context/ExpensesContext';
 import { SettingsProvider, useSettings } from './src/context/SettingsContext';
+import OfflineBanner from './src/components/OfflineBanner';
 import StackNavigator from './src/navigation/StackNavigator';
 
 function AppGate() {
@@ -20,10 +21,13 @@ function AppGate() {
   }
 
   return (
-    <NavigationContainer>
-      <StatusBar style="dark" />
-      <StackNavigator />
-    </NavigationContainer>
+    <SafeAreaView style={styles.app} edges={['top']}>
+      <OfflineBanner />
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <StackNavigator />
+      </NavigationContainer>
+    </SafeAreaView>
   );
 }
 
@@ -40,6 +44,9 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  app: {
+    flex: 1,
+  },
   loading: {
     flex: 1,
     alignItems: 'center',
