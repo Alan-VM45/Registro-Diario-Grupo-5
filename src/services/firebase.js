@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
+import { initializeFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -12,4 +12,7 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-export const db = getFirestore(app);
+// Long polling: en algunas redes, React Native no logra mantener la conexión
+// en streaming con Firestore ("Could not reach Cloud Firestore backend").
+// La caché sigue siendo en memoria: en React Native no hay IndexedDB.
+export const db = initializeFirestore(app, { experimentalForceLongPolling: true });

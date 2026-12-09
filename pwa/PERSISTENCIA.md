@@ -61,8 +61,45 @@ y se muestran en Inicio.
 
 ## Pruebas sin conexión (US6)
 
-Pendiente
+| # | Prueba | Cómo se hizo | Resultado |
+|---|---|---|---|
+| 1 | Crear un gasto sin conexión | En DevTools seleccioné «Sin conexión» y cargué «Prueba offline» por $1000. | Apareció inmediatamente en la lista con «Sin sincronizar» y la franja roja.<br>![Gasto offline en la PWA](../docs/capturas-s3/pwa-prueba1.png)<br>![Banner offline en la PWA](../docs/capturas-s3/pwa-sin-conexion.png) |
+| 2 | Reconectar y sincronizar entre apps | Volví a «No hay limitación» y revisé el celular y Firestore. | Se sincronizó, apareció en el celular sin recargar y quedó guardado en Firestore.<br>![Gasto sincronizado en la PWA](../docs/capturas-s3/pwa-prueba2.png)<br>![Documento en Firestore](../docs/capturas-s3/firestore-prueba2.png) |
+| 3 | Cerrar la pestaña con una escritura pendiente | Dejé un gasto con «Sin sincronizar», cerré la pestaña y volví a abrir la PWA con internet. | El gasto siguió en la lista y se sincronizó: quedaron cinco movimientos y el total fue $24.000.<br>![Gasto pendiente antes de cerrar](../docs/capturas-s3/pwa-prueba3-antes.png)<br>![Gasto recuperado después de abrir](../docs/capturas-s3/pwa-prueba3-despues.png) |
+| 4 | Abrir la PWA sin conexión | Probé primero `npm run dev` en `localhost:5173` y luego la versión publicada en Vercel con DevTools offline y F5. | En desarrollo no abrió porque no hay Service Worker activo. En Vercel cargó desde la caché del Service Worker y Firestore/IndexedDB, mostrando $24.000 y cinco movimientos.<br>![PWA publicada abierta sin conexión](../docs/capturas-s3/pwa-prueba4.png) |
+
+### ¿Por qué la prueba 3 da distinto?
+
+La PWA usa `persistentLocalCache` de Firestore, respaldada por IndexedDB. En la
+prueba 3, la escritura pendiente sobrevivió al cierre de la pestaña y se subió
+al volver a abrir con internet: quedaron cinco movimientos y $24.000. React
+Native mantiene la caché en memoria; al cerrar Expo Go se perdió lo que aún no
+había sincronizado, y el total volvió de $24.000 a $22.000.
+
+### Video de sincronización
+
+Las grabaciones muestran la PWA en la PC y React Native en el celular; cada
+gasto creado aparece en la otra app sin recargar.
+
+- [Video de sincronización en la PC (PWA)](../docs/capturas-s3/video-sincronizacion-pc.mp4)
+- [Video de sincronización en el celular (React Native)](../docs/capturas-s3/video-sincronizacion-celu.mp4)
 
 ## Comparativa React Native vs PWA
 
-Pendiente
+| Aspecto | React Native | PWA |
+|---|---|---|
+| Gastos | Cloud Firestore compartido, escuchado en tiempo real con `onSnapshot`. | Cloud Firestore compartido, escuchado en tiempo real con `onSnapshot`. |
+| Almacenamiento local | AsyncStorage asíncrono; conserva los ajustes. Los gastos no se guardan allí. | `localStorage` síncrono; conserva los ajustes. Los gastos no se guardan allí. |
+| Montaje del Provider | `App.js` envuelve la navegación con `SettingsProvider` y `ExpensesProvider`. | `main.jsx` envuelve `BrowserRouter` y la app con ambos Providers. |
+| Confirmación de eliminación | `Alert.alert` de React Native. | `window.confirm` del navegador. |
+| Detalle del gasto | El id se obtiene de `route.params`. | El id se obtiene de `useParams()` desde la URL. |
+| Variables de entorno | Prefijo `EXPO_PUBLIC_`. | Prefijo `VITE_`. |
+| Caché offline de Firestore | En memoria; `initializeFirestore` con `experimentalForceLongPolling: true`. No hay IndexedDB. | IndexedDB con `persistentLocalCache` y `persistentMultipleTabManager`. |
+| Indicador de conexión | `NetInfo` mediante `useOnlineStatus`. | `navigator.onLine` y eventos `online`/`offline` mediante `useOnlineStatus`. |
+
+## Indicador de conexión (Bonus US7)
+
+`useOnlineStatus` consulta `navigator.onLine` y escucha los eventos `online` y
+`offline`, limpiando ambos listeners al desmontarse. `OfflineBanner` muestra la
+franja roja con `role="status"` cuando el navegador queda sin conexión. Se monta
+debajo del encabezado en `MainLayout`.
