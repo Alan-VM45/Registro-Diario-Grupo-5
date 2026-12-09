@@ -22,9 +22,8 @@ Escaneá el código QR desde Expo Go en Android o con la cámara del iPhone. La
 terminal debe permanecer abierta mientras usás la aplicación. Si la red local no
 permite conectarse, ejecutá `npx expo start --tunnel`.
 
-Los gastos y las preferencias viven en Context y solo en memoria; se reinician al
-cerrar la aplicación. No se usa almacenamiento local, base de datos ni APIs
-remotas.
+Los gastos compartidos se guardan en Cloud Firestore. Los ajustes se conservan
+localmente en AsyncStorage en React Native y en `localStorage` en la PWA.
 
 ## Estructura del proyecto
 
@@ -120,9 +119,7 @@ la rama `main`; las ramas indicadas para US2–US7 y Docs se crearán para el Sp
 En el Sprint 2 la aplicación se migró a una Progressive Web App dentro de la
 carpeta `pwa/`, construida con React 19, Vite 8 y React Router 7. Se puede
 instalar desde el navegador, abre en modo standalone y funciona sin conexión
-después del primer uso. En el Sprint 3 ambas aplicaciones usan Context para
-administrar gastos y preferencias solo en memoria; no usan `localStorage`,
-IndexedDB, base de datos ni APIs remotas.
+después del primer uso.
 
 **URL pública:** https://expense-tracker-grupo5.vercel.app
 
@@ -156,7 +153,7 @@ npm run preview
 | US5 | Formulario modal | Cumplido | `pwa/src/components/NewExpenseModal.jsx`, `pwa/src/styles/NewExpenseModal.css`, `pwa/src/styles/modal.css` |
 | US6 | Listado y detalle | Cumplido | `pwa/src/pages/ExpensesScreen.jsx`, `pwa/src/pages/ExpenseDetailScreen.jsx`, `pwa/src/components/ExpenseCard.jsx`, `pwa/src/data/categories.js`, `pwa/src/styles/expenses.css`, `pwa/src/styles/detail.css` |
 | US7 | Navegación app-like | Cumplido | `pwa/src/router/AppRouter.jsx`, `pwa/src/layouts/MainLayout.jsx`, `pwa/src/styles/MainLayout.css` |
-| US8 | Service Worker, offline y publicación | Código cumplido, publicación pendiente | `pwa/vite.config.js` (`vite-plugin-pwa`), `pwa/vercel.json`, `pwa/public/_redirects` |
+| US8 | Service Worker, offline y publicación | Cumplido | `pwa/vite.config.js` (`vite-plugin-pwa`), `pwa/vercel.json`, `pwa/public/_redirects` |
 | US9 | Bonus: transiciones e íconos | Cumplido | `pwa/src/styles/MainLayout.css` (animación de entrada), `pwa/src/components/CategoryBadge.jsx` (`react-icons/io5`) |
 
 ### Estructura de `pwa/`
@@ -251,3 +248,31 @@ Lighthouse (modo Mobile):
 | US4, US5 | Lorenzo Sanabria Miranda | `feature/s2-us4-us5-bienvenida-formulario` |
 | US6, US9 | Marcos González | `feature/s2-us6-listado-detalle` |
 | US8 y README | Marcos González | `feature/s2-us8-offline-deploy` |
+
+## Sprint 3 — Persistencia
+
+Las dos apps usan Context para centralizar gastos y ajustes. Los ajustes se
+guardan localmente (AsyncStorage en React Native y `localStorage` en la PWA);
+los gastos se comparten en Cloud Firestore y se actualizan en tiempo real con
+`onSnapshot`. La PWA usa IndexedDB para la caché persistente de Firestore; en
+React Native la caché offline vive en memoria.
+
+Para configurar Firebase, copiá `.env.example` a `.env` en la raíz y
+`pwa/.env.example` a `pwa/.env`; completá las variables de cada archivo con la
+configuración correspondiente. Los `.env` reales están ignorados por Git. No
+compartas esos archivos ni los agregues al repositorio.
+
+Documentación detallada: [persistencia de React Native](PERSISTENCIA.md) y
+[persistencia de la PWA](pwa/PERSISTENCIA.md).
+
+### Trabajo en equipo Sprint 3
+
+| US | Integrante | Rama |
+|---|---|---|
+| US1 | Alaniz Agustín | `feature/s3-us1-us2-context` |
+| US2 | Alaniz Agustín | `feature/s3-us1-us2-context` |
+| US3 | Alaniz Agustín | `feature/s3-us3-us4-persistencia-local` |
+| US4 | Alaniz Agustín | `feature/s3-us3-us4-persistencia-local` |
+| US5 | Alaniz Agustín | `feature/s3-us5-firestore` |
+| US6 | Alaniz Agustín | `feature/s3-us6-pruebas-offline` |
+| US7 | Alaniz Agustín | `feature/s3-us7-indicador-conexion` |
