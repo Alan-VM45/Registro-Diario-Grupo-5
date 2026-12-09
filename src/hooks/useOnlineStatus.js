@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 
 export default function useOnlineStatus() {
-  const [isOnline, setIsOnline] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
 
-  useEffect(() => NetInfo.addEventListener((state) => {
-    setIsOnline(Boolean(state.isConnected) && state.isInternetReachable !== false);
-  }), []);
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsOnline(Boolean(state.isConnected) && state.isInternetReachable !== false);
+    });
+
+    return unsubscribe;
+  }, []);
 
   return isOnline;
 }
