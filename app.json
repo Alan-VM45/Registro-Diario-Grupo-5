@@ -42,7 +42,8 @@
           ],
           "bluetoothAlwaysPermission": "ExpenseTracker usa Bluetooth para leer montos desde un dispositivo cercano, como una balanza o un lector."
         }
-      ]
+      ],
+      "expo-font"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
