@@ -1,15 +1,15 @@
 # ExpenseTracker — Grupo 5
 
 Aplicación para registrar gastos personales, consultar movimientos y ver un resumen
-por categoría. Está construida con JavaScript, React Native y Expo, y se ejecuta
-desde Expo Go.
+por categoría. Está construida con JavaScript, React Native y Expo. En el Sprint 4
+se ejecuta en Android mediante un development build de Expo.
 
 ## Requisitos
 
 - Node.js LTS y npm.
-- Expo Go instalado en un teléfono Android o iPhone.
+- Android para instalar y probar el development build del Sprint 4.
 
-## Ejecutar en Expo Go
+## Desarrollo React Native (development build)
 
 Desde la carpeta del proyecto:
 
@@ -18,9 +18,14 @@ npm ci
 npx expo start
 ```
 
-Escaneá el código QR desde Expo Go en Android o con la cámara del iPhone. La
-terminal debe permanecer abierta mientras usás la aplicación. Si la red local no
-permite conectarse, ejecutá `npx expo start --tunnel`.
+Instalá el development build de Android en el dispositivo y luego iniciá Metro:
+
+```powershell
+npx expo start
+```
+
+Escaneá el QR con la app ExpenseTracker instalada (no con Expo Go). La terminal
+debe permanecer abierta mientras usás la aplicación.
 
 Los gastos compartidos se guardan en Cloud Firestore. Los ajustes se conservan
 localmente en AsyncStorage en React Native y en `localStorage` en la PWA.
@@ -276,3 +281,15 @@ Documentación detallada: [persistencia de React Native](PERSISTENCIA.md) y
 | US5 | Alaniz Agustín | `feature/s3-us5-firestore` |
 | US6 | Alaniz Agustín | `feature/s3-us6-pruebas-offline` |
 | US7 | Alaniz Agustín | `feature/s3-us7-indicador-conexion` |
+
+## Sprint 4 — Dispositivos
+
+El proyecto elegido para este sprint es **React Native** y el sensor a integrar
+es **Bluetooth** mediante `react-native-ble-plx`. Como Bluetooth requiere código
+nativo que Expo Go no incluye, usamos un development build de Android compilado
+con EAS Build.
+
+**Instalar el development build:** enlace de EAS pendiente de agregar.
+
+Para desarrollar, ejecutá `npx expo start` y escaneá el QR con la app
+**ExpenseTracker** instalada en el dispositivo; no uses Expo Go.

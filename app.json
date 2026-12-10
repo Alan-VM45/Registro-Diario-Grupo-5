@@ -10,6 +10,13 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.grupo5.expensetracker",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -17,8 +24,35 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "ExpenseTracker usa la cámara para fotografiar los comprobantes de tus gastos.",
+          "photosPermission": "ExpenseTracker accede a tus fotos para adjuntar comprobantes a tus gastos.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": false,
+          "modes": [
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "ExpenseTracker usa Bluetooth para leer montos desde un dispositivo cercano, como una balanza o un lector."
+        }
+      ],
+      "expo-font"
+    ],
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "4579a3be-b9b4-47d3-ac58-23a06642c3ec"
+      }
+    },
+    "owner": "agustin_4511"
   }
 }

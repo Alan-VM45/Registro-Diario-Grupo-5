@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryBadge from './CategoryBadge';
 import { formatCurrency, formatDate } from '../data/categories';
+import { getReceiptThumbnail } from '../services/cloudinary';
 
 export default function ExpenseRow({ expense, showDate = false, onPress }) {
   return (
@@ -17,6 +18,13 @@ export default function ExpenseRow({ expense, showDate = false, onPress }) {
         </Text>
         {expense.pending ? <Text style={styles.pending}>Sin sincronizar</Text> : null}
       </View>
+      {expense.receiptUrl ? (
+        <Image
+          accessibilityLabel="Miniatura del comprobante"
+          source={{ uri: getReceiptThumbnail(expense.receiptUrl, 200) }}
+          style={styles.thumbnail}
+        />
+      ) : null}
       <Text style={styles.amount}>− {formatCurrency(expense.amount)}</Text>
     </Pressable>
   );
@@ -48,6 +56,12 @@ const styles = StyleSheet.create({
   pending: {
     color: '#78827D',
     fontSize: 10,
+  },
+  thumbnail: {
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    backgroundColor: '#E4E9E4',
   },
   amount: {
     color: '#182721',

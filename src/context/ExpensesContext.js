@@ -28,6 +28,7 @@ export function ExpensesProvider({ children }) {
             ...data,
             id: expenseDocument.id,
             createdAt: timestamp?.toDate ? timestamp.toDate().toISOString() : '',
+            receiptUrl: data.receiptUrl ?? null,
             pending: expenseDocument.metadata.hasPendingWrites,
           };
         }));
@@ -44,7 +45,7 @@ export function ExpensesProvider({ children }) {
     return unsubscribe;
   }, []);
 
-  function addExpense({ title, amount, category, notes = '' }) {
+  function addExpense({ title, amount, category, notes = '', receiptUrl = null }) {
     const trimmedTitle = typeof title === 'string' ? title.trim() : '';
     const numericAmount = Number(amount);
 
@@ -61,6 +62,7 @@ export function ExpensesProvider({ children }) {
       amount: numericAmount,
       category,
       notes: typeof notes === 'string' ? notes.trim() : '',
+      receiptUrl: receiptUrl || null,
       createdAt: serverTimestamp(),
     }).catch((writeError) => console.warn('No se pudo guardar el gasto en Firestore.', writeError));
   }
