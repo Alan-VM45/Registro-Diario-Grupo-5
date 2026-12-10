@@ -11,15 +11,31 @@ desarrollar esta app. En este sprint se genera solo para Android.
 
 ### Librería elegida
 
-Pendiente
+Se eligió `expo-image-picker` porque solo necesitamos adjuntar una foto y
+delegamos la captura a la interfaz del sistema. `expo-camera` permitiría
+controlar el proceso de captura desde la app, pero no hace falta para este
+caso.
 
 ### Permisos
 
-Pendiente
+El permiso de cámara se solicita just-in-time cuando se toca **Fotografiar
+comprobante**. Si aún no está concedido, mostramos primero un Pre-Permission
+Dialog propio que explica para qué se necesita. Si se rechaza, se puede elegir
+una imagen de la galería o guardar el gasto sin foto. Si `canAskAgain` es
+`false`, también ofrecemos abrir los ajustes del teléfono con
+`Linking.openSettings()`.
+
+En el development build, el permiso pertenece a la app ExpenseTracker; no es
+el permiso de Expo Go.
 
 ### Optimización
 
-Pendiente
+Las imágenes de más de 1200 px de ancho se reducen a un máximo de 1200 px; las
+imágenes más pequeñas no se agrandan. Se guardan en JPEG con calidad 0.6.
+
+| Peso antes | Peso después |
+| --- | --- |
+| A completar | A completar |
 
 ### Subida a Cloudinary y relación con Firestore
 
