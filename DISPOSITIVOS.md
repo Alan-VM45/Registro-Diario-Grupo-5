@@ -35,7 +35,7 @@ imágenes más pequeñas no se agrandan. Se guardan en JPEG con calidad 0.6.
 
 | Peso antes | Peso después |
 | --- | --- |
-| A completar | A completar |
+| 2877.5166015625 KB | 149.25 KB |
 
 ### Subida a Cloudinary y relación con Firestore
 
