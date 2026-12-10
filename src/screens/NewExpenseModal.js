@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useExpenses } from '../context/ExpensesContext';
 import { categories } from '../data/categories';
+import { useReceiptPicker } from '../hooks/useReceiptPicker';
 
 export default function NewExpenseModal({ navigation }) {
   const [title, setTitle] = useState('');
@@ -11,6 +12,7 @@ export default function NewExpenseModal({ navigation }) {
   const [selectedCategory, setSelectedCategory] = useState('Comida');
   const [error, setError] = useState('');
   const { addExpense } = useExpenses();
+  const { receiptUri, isProcessing, takePhoto, pickFromGallery, removeReceipt } = useReceiptPicker();
 
   function submitExpense() {
     const numericAmount = Number(amount);
@@ -19,6 +21,7 @@ export default function NewExpenseModal({ navigation }) {
       return;
     }
 
+    // US4: subir receiptUri a Cloudinary antes de addExpense
     addExpense({
       title: title.trim(),
       amount: numericAmount,
@@ -31,6 +34,7 @@ export default function NewExpenseModal({ navigation }) {
     setNotes('');
     setSelectedCategory('Comida');
     setError('');
+    removeReceipt();
     navigation.goBack();
   }
 
@@ -92,6 +96,35 @@ export default function NewExpenseModal({ navigation }) {
         multiline
         textAlignVertical="top"
       />
+
+      <Text style={[styles.label, styles.receiptLabel]}>Comprobante (opcional)</Text>
+      {isProcessing ? (
+        <View style={styles.processing}>
+          <ActivityIndicator color="#7052C8" />
+          <Text style={styles.processingText}>Optimizando imagen…</Text>
+        </View>
+      ) : receiptUri ? (
+        <View>
+          <Image source={{ uri: receiptUri }} style={styles.receiptPreview} />
+          <View style={styles.receiptActions}>
+            <Pressable accessibilityRole="button" style={styles.receiptButton} onPress={takePhoto}>
+              <Text style={styles.receiptButtonText}>Volver a tomar</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" style={styles.receiptButton} onPress={removeReceipt}>
+              <Text style={styles.receiptButtonText}>Quitar</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.receiptActions}>
+          <Pressable accessibilityRole="button" style={styles.receiptButton} onPress={takePhoto}>
+            <Text style={styles.receiptButtonText}>📷 Fotografiar comprobante</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" style={styles.receiptButton} onPress={pickFromGallery}>
+            <Text style={styles.receiptButtonText}>🖼️ Elegir de la galería</Text>
+          </Pressable>
+        </View>
+      )}
 
       <Text style={[styles.label, styles.categoryLabel]}>Categoría</Text>
       <View style={styles.categoryGrid}>
@@ -210,6 +243,46 @@ const styles = StyleSheet.create({
   notesInput: {
     minHeight: 84,
     paddingTop: 12,
+  },
+  receiptLabel: {
+    marginTop: 20,
+  },
+  receiptActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+  },
+  receiptButton: {
+    minHeight: 48,
+    paddingHorizontal: 13,
+    borderWidth: 1,
+    borderColor: '#DDE3DD',
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  receiptButtonText: {
+    color: '#34443C',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  receiptPreview: {
+    width: '100%',
+    height: 200,
+    marginBottom: 9,
+    borderRadius: 12,
+    backgroundColor: '#E8ECE8',
+  },
+  processing: {
+    minHeight: 54,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  processingText: {
+    color: '#59665F',
+    fontSize: 12,
   },
   categoryGrid: {
     flexDirection: 'row',
