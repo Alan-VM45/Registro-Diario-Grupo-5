@@ -13,7 +13,6 @@
       "package": "com.grupo5.expensetracker",
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO",
         "android.permission.BLUETOOTH",
         "android.permission.BLUETOOTH_ADMIN",
         "android.permission.BLUETOOTH_CONNECT"
@@ -30,7 +29,8 @@
         "expo-image-picker",
         {
           "cameraPermission": "ExpenseTracker usa la cámara para fotografiar los comprobantes de tus gastos.",
-          "photosPermission": "ExpenseTracker accede a tus fotos para adjuntar comprobantes a tus gastos."
+          "photosPermission": "ExpenseTracker accede a tus fotos para adjuntar comprobantes a tus gastos.",
+          "microphonePermission": false
         }
       ],
       [
