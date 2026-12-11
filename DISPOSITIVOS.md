@@ -72,28 +72,48 @@ Pendiente
 
 ### Para qué se usa
 
-Pendiente
+Leer el monto de un gasto desde una balanza o lector Bluetooth cercano y
+completar con ese valor el campo **Monto** del formulario.
 
 ### Librería
 
-Pendiente
+Se usa `react-native-ble-plx`, que ya está instalada. Expo SDK no incluye una
+API de Bluetooth BLE y esta librería tiene código nativo, por lo que requiere
+el development build de Android; no funciona en Expo Go.
 
 ### Permisos
 
-Pendiente
+Los permisos se solicitan al tocar **Leer monto por Bluetooth**, después de un
+Pre-Permission Dialog que explica el uso y aclara que no se comparten datos.
+En Android 12 o posterior se piden `BLUETOOTH_SCAN` y `BLUETOOTH_CONNECT`; en
+Android 11 o anterior se pide `ACCESS_FINE_LOCATION`. En iOS, el sistema
+muestra el permiso `NSBluetoothAlwaysUsageDescription`, definido por el
+config plugin.
 
 ### Compatibilidad
 
-Pendiente
+| Dispositivo | Resultado | Detalle |
+| --- | --- | --- |
+| Celu Android (development build) | A completar | |
+| Expo Go | A completar | El módulo nativo BLE no está incluido. |
+| iPhone | A completar | |
+| PWA Chrome Android | A completar | |
+| PWA Safari iPhone | A completar | |
 
 ### Si no está disponible
 
-Pendiente
+En Expo Go o en web, si el módulo nativo no está presente, la app oculta el
+botón y muestra que la lectura no está disponible. Si Bluetooth está apagado,
+se indica que hay que activarlo. Si se rechaza un permiso, se ofrece abrir los
+ajustes del teléfono. En todos esos casos se puede cargar el monto a mano.
 
 ### ¿Y en la PWA?
 
-Pendiente
+La Web Bluetooth API (`navigator.bluetooth.requestDevice`) funciona en Chrome
+Android y en escritorio con HTTPS. No funciona en Safari de iPhone ni en
+Firefox. El navegador muestra su propio selector de dispositivos y no permite
+escanear libremente desde la página.
 
 ### Capturas y video
 
-Pendiente
+A completar
