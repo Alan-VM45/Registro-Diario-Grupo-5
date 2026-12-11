@@ -10,7 +10,9 @@ export async function uploadReceipt(uri) {
   }
 
   const formData = new FormData();
-  formData.append('file', { uri, type: 'image/jpeg', name: 'receipt.jpg' });
+  const filename = uri.split('/').pop() || 'comprobante.jpg';
+  const type = filename.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+  formData.append('file', { uri, name: filename, type });
   formData.append('upload_preset', UPLOAD_PRESET);
 
   const controller = new AbortController();
