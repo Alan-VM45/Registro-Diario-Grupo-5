@@ -222,7 +222,6 @@ export default function NewExpenseModal({ navigation }) {
           </>
         )}
       </Pressable>
-      <Text style={styles.footnote}>Los datos de esta versión son temporales y se reinician al cerrar la app.</Text>
     </ScrollView>
   );
 }
@@ -417,12 +416,5 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '800',
-  },
-  footnote: {
-    marginTop: 12,
-    color: '#78827D',
-    fontSize: 10,
-    lineHeight: 15,
-    textAlign: 'center',
   },
 });

@@ -1,43 +1,40 @@
-const CLOUD_NAME = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME;
-const UPLOAD_PRESET = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 const UPLOAD_TIMEOUT_MS = 30_000;
 
-export async function uploadReceipt(uri) {
+// Usamos XMLHttpRequest y no fetch: el fetch de Expo SDK 57 no acepta
+// archivos { uri, type, name } dentro de FormData ("Unsupported FormDataPart implementation").
+export function uploadReceipt(uri) {
+  const CLOUD_NAME = process.env.EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  const UPLOAD_PRESET = process.env.EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
   if (!CLOUD_NAME || !UPLOAD_PRESET) {
-    throw new Error(
+    return Promise.reject(new Error(
       'Falta configurar Cloudinary: definí EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME y EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET en el archivo .env.',
-    );
+    ));
   }
 
   const formData = new FormData();
-  const filename = uri.split('/').pop() || 'comprobante.jpg';
-  const type = filename.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
-  formData.append('file', { uri, name: filename, type });
+  formData.append('file', { uri, type: 'image/jpeg', name: 'receipt.jpg' });
   formData.append('upload_preset', UPLOAD_PRESET);
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
-  try {
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
-      method: 'POST',
-      body: formData,
-      signal: controller.signal,
-    });
-    const data = await response.json();
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`);
+    xhr.timeout = UPLOAD_TIMEOUT_MS;
 
-    if (!response.ok) {
-      throw new Error(data.error?.message || 'No se pudo subir el comprobante a Cloudinary.');
-    }
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) {
+        resolve(data.secure_url);
+      } else {
+        reject(new Error(data.error?.message || 'No se pudo subir el comprobante a Cloudinary.'));
+      }
+    };
+    xhr.onerror = () => reject(new Error('No hay conexión con Cloudinary.'));
+    xhr.ontimeout = () => reject(new Error('La subida tardó demasiado.'));
 
-    return data.secure_url;
-  } catch (error) {
-    if (controller.signal.aborted) {
-      throw new Error('La subida tardó demasiado.');
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeoutId);
-  }
+    xhr.send(formData);
+  });
 }
 
 export function getReceiptThumbnail(url, width) {
