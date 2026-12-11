@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { usePreventRemove } from '@react-navigation/native';
 import { useExpenses } from '../context/ExpensesContext';
 import { categories } from '../data/categories';
+import { uploadReceipt } from '../services/cloudinary';
 import { useReceiptPicker } from '../hooks/useReceiptPicker';
 import BluetoothAmountReader from '../components/BluetoothAmountReader';
 
@@ -12,23 +14,28 @@ export default function NewExpenseModal({ navigation }) {
   const [notes, setNotes] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Comida');
   const [error, setError] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const [closeAfterUpload, setCloseAfterUpload] = useState(false);
   const { addExpense } = useExpenses();
   const { receiptUri, isProcessing, takePhoto, pickFromGallery, removeReceipt } = useReceiptPicker();
+  const isUploadingRef = useRef(false);
 
-  function submitExpense() {
-    const numericAmount = Number(amount);
-    if (!title.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setError('Completa el concepto y un importe mayor que cero.');
-      return;
+  usePreventRemove(isUploading, () => {});
+
+  useEffect(() => {
+    if (closeAfterUpload && !isUploading) {
+      setCloseAfterUpload(false);
+      navigation.goBack();
     }
+  }, [closeAfterUpload, isUploading, navigation]);
 
-    // US4: subir receiptUri a Cloudinary antes de addExpense
-    addExpense({
-      title: title.trim(),
-      amount: numericAmount,
-      category: selectedCategory,
-      notes: notes.trim(),
-    });
+  function updateUploading(value) {
+    isUploadingRef.current = value;
+    setIsUploading(value);
+  }
+
+  function saveExpense(expense, receiptUrl, deferClose = false) {
+    addExpense({ ...expense, receiptUrl });
     Alert.alert('Gasto guardado', 'El gasto se registró correctamente.');
     setTitle('');
     setAmount('');
@@ -36,7 +43,53 @@ export default function NewExpenseModal({ navigation }) {
     setSelectedCategory('Comida');
     setError('');
     removeReceipt();
-    navigation.goBack();
+    updateUploading(false);
+    if (deferClose) {
+      setCloseAfterUpload(true);
+    } else {
+      navigation.goBack();
+    }
+  }
+
+  async function submitExpense() {
+    if (isUploadingRef.current) return;
+
+    const numericAmount = Number(amount);
+    if (!title.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setError('Completa el concepto y un importe mayor que cero.');
+      return;
+    }
+
+    const expense = {
+      title: title.trim(),
+      amount: numericAmount,
+      category: selectedCategory,
+      notes: notes.trim(),
+    };
+
+    if (!receiptUri) {
+      saveExpense(expense, null);
+      return;
+    }
+
+    updateUploading(true);
+    try {
+      const receiptUrl = await uploadReceipt(receiptUri);
+      saveExpense(expense, receiptUrl, true);
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : String(uploadError);
+      Alert.alert(
+        'No se pudo subir el comprobante',
+        `Revisá tu conexión. ${message}`,
+        [
+          { text: 'Reintentar', onPress: () => { void submitExpense(); } },
+          { text: 'Guardar sin comprobante', onPress: () => saveExpense(expense, null) },
+          { text: 'Cancelar', style: 'cancel' },
+        ],
+      );
+    } finally {
+      updateUploading(false);
+    }
   }
 
   return (
@@ -150,11 +203,25 @@ export default function NewExpenseModal({ navigation }) {
       </View>
 
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-      <Pressable accessibilityRole="button" style={styles.saveButton} onPress={submitExpense}>
-        <Text style={styles.saveButtonText}>Guardar</Text>
-        <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: isUploading }}
+        disabled={isUploading}
+        style={[styles.saveButton, isUploading && styles.disabledSaveButton]}
+        onPress={submitExpense}
+      >
+        {isUploading ? (
+          <View style={styles.uploadingContent}>
+            <ActivityIndicator color="#FFFFFF" />
+            <Text style={styles.saveButtonText}>Subiendo comprobante…</Text>
+          </View>
+        ) : (
+          <>
+            <Text style={styles.saveButtonText}>Guardar</Text>
+            <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+          </>
+        )}
       </Pressable>
-      <Text style={styles.footnote}>Los datos de esta versión son temporales y se reinician al cerrar la app.</Text>
     </ScrollView>
   );
 }
@@ -337,16 +404,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  disabledSaveButton: {
+    opacity: 0.75,
+  },
+  uploadingContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   saveButtonText: {
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '800',
-  },
-  footnote: {
-    marginTop: 12,
-    color: '#78827D',
-    fontSize: 10,
-    lineHeight: 15,
-    textAlign: 'center',
   },
 });

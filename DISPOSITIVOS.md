@@ -66,7 +66,17 @@ imágenes más pequeñas no se agrandan. Se guardan en JPEG con calidad 0.6.
 
 ### Sin conexión
 
-Pendiente
+Firestore permite que `addDoc` se refleje en su caché local y sincronice el
+gasto cuando vuelva la conexión. Cloudinary, en cambio, necesita conexión y no
+dispone de una caché local para la imagen; por eso, si hay comprobante, la app
+espera a que termine la subida antes de guardar el gasto con `receiptUrl`.
+
+Durante la subida se muestra **Subiendo comprobante…** y se deshabilita
+**Guardar**; también se bloquea el cierre del formulario para evitar abandonar
+el proceso. Si la subida falla, se puede **Reintentar**, **Guardar sin
+comprobante** o **Cancelar**. La subida tiene un timeout de 30 segundos y, si
+se alcanza, muestra **La subida tardó demasiado**. Sin foto, el gasto conserva
+el guardado de Firestore que permite trabajar sin conexión.
 
 ## Sensor: Bluetooth
 
