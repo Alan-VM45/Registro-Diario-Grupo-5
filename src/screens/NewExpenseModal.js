@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useExpenses } from '../context/ExpensesContext';
 import { categories } from '../data/categories';
 import { useReceiptPicker } from '../hooks/useReceiptPicker';
+import BluetoothAmountReader from '../components/BluetoothAmountReader';
 
 export default function NewExpenseModal({ navigation }) {
   const [title, setTitle] = useState('');
@@ -68,6 +69,7 @@ export default function NewExpenseModal({ navigation }) {
         </View>
         <Text style={styles.currencyNote}>Pesos argentinos · ARS</Text>
       </View>
+      <BluetoothAmountReader onAmount={(value) => setAmount(String(value))} />
 
       <Text style={styles.label}>Nombre del gasto</Text>
       <TextInput
