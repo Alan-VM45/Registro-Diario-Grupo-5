@@ -127,3 +127,10 @@ escanear libremente desde la página.
 ### Capturas y video
 
 A completar
+
+## Bonus: cambiar o quitar el comprobante
+
+El detalle actualiza `receiptUrl` con `updateDoc`; Firestore sincroniza el cambio en tiempo real con la otra app.
+Para agregar o cambiar la imagen reutiliza `useReceiptPicker` y `uploadReceipt` de Cloudinary.
+Al quitarla, el gasto conserva `receiptUrl: null` y el detalle muestra que no tiene comprobante.
+La imagen anterior permanece en Cloudinary porque borrarla requiere una carga firmada desde un servidor.

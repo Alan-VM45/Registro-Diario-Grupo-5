@@ -1,16 +1,99 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import CategoryBadge from '../components/CategoryBadge';
 import { useExpenses } from '../context/ExpensesContext';
 import { formatCurrency, formatDate } from '../data/categories';
-import { getReceiptThumbnail } from '../services/cloudinary';
+import { useReceiptPicker } from '../hooks/useReceiptPicker';
+import { getReceiptThumbnail, uploadReceipt } from '../services/cloudinary';
 
 export default function ExpenseDetailScreen({ route, navigation }) {
-  const { expenses, removeExpense } = useExpenses();
+  const { expenses, removeExpense, updateExpenseReceipt } = useExpenses();
+  const { receiptUri, isProcessing, takePhoto, pickFromGallery, removeReceipt } = useReceiptPicker();
+  const [isUploading, setIsUploading] = useState(false);
   const [isReceiptLoading, setIsReceiptLoading] = useState(false);
   const [hasReceiptError, setHasReceiptError] = useState(false);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+  const isUploadingRef = useRef(false);
+  const handledReceiptUriRef = useRef(null);
   const expense = expenses.find((item) => item.id === route.params?.expenseId);
+  const isReceiptActionDisabled = isProcessing || isUploading;
+
+  async function uploadSelectedReceipt(uri) {
+    if (isUploadingRef.current || !expense) return;
+
+    isUploadingRef.current = true;
+    setIsUploading(true);
+    try {
+      const receiptUrl = await uploadReceipt(uri);
+      setHasReceiptError(false);
+      updateExpenseReceipt(expense.id, receiptUrl);
+      removeReceipt();
+      handledReceiptUriRef.current = null;
+    } catch (uploadError) {
+      const message = uploadError instanceof Error ? uploadError.message : String(uploadError);
+      Alert.alert(
+        'No se pudo subir el comprobante',
+        `Revisá tu conexión. ${message}`,
+        [
+          { text: 'Reintentar', onPress: () => { void uploadSelectedReceipt(uri); } },
+          {
+            text: 'Cancelar',
+            style: 'cancel',
+            onPress: () => {
+              removeReceipt();
+              handledReceiptUriRef.current = null;
+            },
+          },
+        ],
+      );
+    } finally {
+      isUploadingRef.current = false;
+      setIsUploading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!receiptUri || handledReceiptUriRef.current === receiptUri) return;
+
+    handledReceiptUriRef.current = receiptUri;
+    void uploadSelectedReceipt(receiptUri);
+  }, [receiptUri]);
+
+  function chooseReceiptSource() {
+    Alert.alert(
+      'Comprobante',
+      'Elegí de dónde obtener la imagen.',
+      [
+        { text: 'Cámara', onPress: () => { void takePhoto(); } },
+        { text: 'Galería', onPress: () => { void pickFromGallery(); } },
+        { text: 'Cancelar', style: 'cancel' },
+      ],
+    );
+  }
+
+  function confirmReceiptRemoval() {
+    Alert.alert(
+      'Quitar comprobante',
+      '¿Seguro que querés quitar el comprobante de este gasto?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Quitar',
+          style: 'destructive',
+          onPress: () => {
+            // La imagen queda en Cloudinary: borrarla requiere una carga firmada desde un servidor.
+            updateExpenseReceipt(expense.id, null);
+            setIsViewerOpen(false);
+          },
+        },
+      ],
+    );
+  }
+
+  useEffect(() => {
+    setHasReceiptError(false);
+    setIsReceiptLoading(false);
+  }, [expense?.receiptUrl]);
 
   if (!expense) {
     return (
@@ -89,6 +172,36 @@ export default function ExpenseDetailScreen({ route, navigation }) {
         ) : (
           <Text style={styles.emptyReceipt}>Sin comprobante</Text>
         )}
+        {isUploading ? (
+          <View style={styles.receiptUploading}>
+            <ActivityIndicator color="#7052C8" />
+            <Text style={styles.receiptUploadingText}>Subiendo comprobante…</Text>
+          </View>
+        ) : null}
+        <View style={styles.receiptActions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isReceiptActionDisabled }}
+            disabled={isReceiptActionDisabled}
+            onPress={chooseReceiptSource}
+            style={[styles.receiptButton, isReceiptActionDisabled && styles.disabledReceiptButton]}
+          >
+            <Text style={styles.receiptButtonText}>
+              {expense.receiptUrl ? 'Cambiar comprobante' : 'Agregar comprobante'}
+            </Text>
+          </Pressable>
+          {expense.receiptUrl ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: isReceiptActionDisabled }}
+              disabled={isReceiptActionDisabled}
+              onPress={confirmReceiptRemoval}
+              style={[styles.receiptButton, styles.removeReceiptButton, isReceiptActionDisabled && styles.disabledReceiptButton]}
+            >
+              <Text style={[styles.receiptButtonText, styles.removeReceiptButtonText]}>Quitar comprobante</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       <Pressable accessibilityRole="button" onPress={confirmRemoval} style={styles.deleteButton}>
         <Text style={styles.backText}>Eliminar</Text>
@@ -201,6 +314,46 @@ const styles = StyleSheet.create({
     marginTop: 4,
     color: '#78827D',
     fontSize: 15,
+  },
+  receiptActions: {
+    width: '100%',
+    gap: 10,
+    marginTop: 12,
+  },
+  receiptButton: {
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#7052C8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeReceiptButton: {
+    borderWidth: 1,
+    borderColor: '#B42318',
+    backgroundColor: '#FFFFFF',
+  },
+  receiptButtonText: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  removeReceiptButtonText: {
+    color: '#B42318',
+  },
+  disabledReceiptButton: {
+    opacity: 0.5,
+  },
+  receiptUploading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    marginTop: 12,
+  },
+  receiptUploadingText: {
+    color: '#7052C8',
+    fontSize: 14,
+    fontWeight: '700',
   },
   notFound: {
     color: '#182721',
