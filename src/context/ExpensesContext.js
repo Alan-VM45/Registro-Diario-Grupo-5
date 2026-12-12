@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { categories } from '../data/categories';
 import { db } from '../services/firebase';
 
@@ -72,8 +72,13 @@ export function ExpensesProvider({ children }) {
       .catch((deleteError) => console.warn('No se pudo eliminar el gasto de Firestore.', deleteError));
   }
 
+  function updateExpenseReceipt(id, receiptUrl) {
+    updateDoc(doc(db, 'expenses', id), { receiptUrl })
+      .catch((updateError) => console.warn('No se pudo actualizar el comprobante en Firestore.', updateError));
+  }
+
   const value = useMemo(
-    () => ({ expenses, isLoaded, error, addExpense, removeExpense }),
+    () => ({ expenses, isLoaded, error, addExpense, removeExpense, updateExpenseReceipt }),
     [expenses, isLoaded, error],
   );
 
