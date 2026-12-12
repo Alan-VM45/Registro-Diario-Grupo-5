@@ -289,7 +289,21 @@ es **Bluetooth** mediante `react-native-ble-plx`. Como Bluetooth requiere códig
 nativo que Expo Go no incluye, usamos un development build de Android compilado
 con EAS Build.
 
-**Instalar el development build:** enlace de EAS pendiente de agregar.
+**Instalar el development build:** [descargar APK desde EAS](https://expo.dev/accounts/agustin_4511/projects/ExpenseTracker/builds/2e9092fc-2ec1-4bae-8d3f-917251ab9918).
 
 Para desarrollar, ejecutá `npx expo start` y escaneá el QR con la app
 **ExpenseTracker** instalada en el dispositivo; no uses Expo Go.
+
+Documentación de cámara, comprobantes y Bluetooth: [DISPOSITIVOS.md](DISPOSITIVOS.md).
+
+### Trabajo en equipo Sprint 4
+
+| Trabajo | Integrante | Rama(s) |
+|---|---|---|
+| US1 — Base y development build | Alaniz Agustín | `feature/s4-setup-dev-build`, `fix/s4-expo-font` |
+| US2 — Cloudinary y mostrar comprobante | Marcos González | `feature/s4-us2-cloudinary` |
+| US3 — Cámara | Lorenzo Sanabria Miranda | `feature/s4-us3-camara` |
+| US4 — Subir y guardar comprobante | Lorenzo Sanabria Miranda | `feature/s4-us4-guardar-comprobante` |
+| US5 — Bluetooth | Alaniz Agustín | `feature/s4-us5-bluetooth` |
+| Bonus US6 — Cambiar o quitar comprobante | Arillo Maximiliano | `feature/s4-us6-bonus-comprobante` |
+| DISPOSITIVOS.md final | Alaniz Agustín | `feature/s4-dispositivos-md` |
